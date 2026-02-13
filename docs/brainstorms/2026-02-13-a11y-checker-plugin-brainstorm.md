@@ -8,7 +8,7 @@
 
 ## What We're Building
 
-A Craft CMS plugin that lets content editors check the accessibility of an entry directly from the control panel. When editing an entry that has a URL, editors click "Check Accessibility" to scan the live preview with axe-core and see WCAG 2.1 AA results in a slideout panel. A summary badge in the entry sidebar provides at-a-glance status.
+A Craft CMS plugin that lets content editors check the accessibility of an entry from the control panel. When editing an entry that has a URL, editors click "Check Accessibility" to scan the live preview with axe-core and see WCAG 2.1 AA results in a slideout panel. A summary badge in the entry sidebar provides at-a-glance status.
 
 ### Core Flow
 
@@ -46,9 +46,18 @@ A Craft CMS plugin that lets content editors check the accessibility of an entry
 
 **Chosen over:** PHP proxy, postMessage
 
-- Simplifies V1 significantly — no server-side HTML fetching
+- Simplifies V1 — no server-side HTML fetching or proxy layer
 - Works in most Craft setups where CP and frontend share a domain
 - Cross-origin support can be added later if real-world usage demands it
+
+### axe-core bundling
+
+**Chosen over:** CDN link, npm runtime dependency
+
+- Vendor the `axe.min.js` file into the plugin's asset bundle so it ships self-contained
+- No build toolchain or npm install required at plugin install time
+- Version is pinned and updated manually when a new axe-core release warrants it
+- File size is manageable (~300 KB minified) for a CP-only asset
 
 ### Slideout panel with sidebar summary
 
@@ -70,6 +79,7 @@ A Craft CMS plugin that lets content editors check the accessibility of an entry
 | Cross-origin strategy | Same-domain assumption | Simplifies V1. Address CORS only if it becomes a real issue |
 | Field-level traceability | None for V1 | Significant complexity. Document approach for future |
 | Results UI | Sidebar summary + slideout panel | Native Craft UX patterns |
+| axe-core delivery | Vendored `axe.min.js` in asset bundle | Self-contained, no CDN or npm dependency at install time |
 | WCAG level | Hard-coded AA, no settings UI | Covers most compliance needs. Settings can come later |
 | Scope | All entries with preview URLs | Zero config. Entries without URLs are automatically skipped |
 | Plugin naming | `viget/craft-a11y-checker` | See naming details below |
@@ -83,7 +93,7 @@ A Craft CMS plugin that lets content editors check the accessibility of an entry
 - **Entry class:** `viget\a11ychecker\Plugin`
 - **PSR-4 autoload:** `viget\a11ychecker\` maps to `src/`
 
-This rename from the scaffold names (`viget/ddev-plugin`, `viget\ddev`) should happen as the first implementation step.
+The rename from these scaffold names (`viget/ddev-plugin`, `viget\ddev`) should happen as the first implementation step.
 
 ---
 
@@ -93,32 +103,32 @@ This rename from the scaffold names (`viget/ddev-plugin`, `viget\ddev`) should h
 - **No settings UI** — Hard-coded WCAG 2.1 AA. No rule exclusions, no per-section configuration.
 - **No persistence** — Results are ephemeral, shown in the current session only. No database storage.
 - **No cross-origin support** — Assumes CP and frontend share a domain.
-- **No automated testing** — Tests deferred until architecture stabilizes.
+- **No automated testing** — Tests deferred until the plugin's architecture and core APIs settle (post-V1).
 - **No site-wide auditing/crawling** — Single-entry checks only. Crawling is a separate future initiative.
 
 ---
 
 ## Future Exploration (Not V1)
 
-### Near-term (post-V1)
+### Near-term (post-V1, low complexity)
 - WCAG level settings (A, AA, AAA selection)
 - Rule exclusion configuration
 - Auto-trigger on live preview open
-- Cross-origin proxy fallback
+- Cross-origin proxy fallback (server-side HTML fetch when iframe is blocked)
 
-### Medium-term
+### Medium-term (moderate complexity)
 - Field-level traceability via Twig helpers and data attributes
 - Click-to-edit from violation to the specific Craft field
-- Rich text direct checking (scan CKEditor/Redactor content before rendering)
+- Rich-text field checking (scan CKEditor/Redactor content before full-page rendering)
 - Content fingerprinting as a fallback traceability method
 
-### Long-term
-- Persistent results database
+### Long-term (high complexity, may require separate plugins or services)
+- Persistent results database with migration
 - Dashboard widget for site-wide a11y status
-- Scheduled background crawling/checks
-- CI/CD integration
+- Scheduled background crawling/checks (requires queue jobs)
+- CI/CD integration (headless axe-core runs via CLI or API)
 - PDF/CSV export
-- Before/after comparison
+- Before/after comparison (depends on persistent results)
 
 ---
 

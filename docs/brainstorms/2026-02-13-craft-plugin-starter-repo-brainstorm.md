@@ -8,11 +8,15 @@
 
 ## What We're Building
 
-A GitHub template repository that provides a complete, working Craft CMS plugin development environment. The value prop: **clone, `ddev start`, visit URL, and you have a running Craft site with your plugin installed.**
+A GitHub template repository that provides a complete, working Craft CMS plugin development environment. The value prop: *clone, `ddev start`, visit URL, and you have a running Craft site with your plugin installed.*
 
 ### Target Audience
 
 Start as an internal Viget tool. Clean up and open-source once proven through real plugin development.
+
+### Extraction Trigger
+
+Extract the starter repo from the a11y checker project once the a11y plugin reaches a stable V1. At that point, the scaffold patterns will have been validated through a real build. The extraction involves copying the repo structure, replacing all a11y-specific code with placeholder stubs, and writing a setup guide.
 
 ---
 
@@ -71,12 +75,14 @@ Include only what `craft/install` generates — sites, site groups, `project.yam
 | DB setup | Project config only | Zero custom config. What you'd get from `craft/install` |
 | Customization | Document find/replace for now | Interactive setup script is a future nice-to-have |
 | Testing framework | Codeception (Craft's built-in) | Matches Craft CMS core, well-supported, has example suite in vendor |
+| Target versions | Craft 5.x, PHP 8.2+, DDEV 1.23+ | Matches current Craft 5 requirements. Revisit when Craft 6 ships |
+| License | TBD | Decide before open-sourcing. MIT is the likely choice for a scaffold |
 
 ---
 
 ## Patterns to Discover and Document
 
-As we build the a11y checker plugin, watch for and document:
+As we build the a11y checker plugin, watch for and document these items. Move them to a "Discovered Patterns" section (or the relevant docs) as they are resolved:
 
 ### Rough Edges
 - Any DDEV config that needs manual adjustment
@@ -91,7 +97,7 @@ As we build the a11y checker plugin, watch for and document:
 - How templates in `craft-install/templates/` relate to plugin testing
 
 ### Things That Need Generalizing
-- Namespace and handle (currently hardcoded to `viget\ddev` / `ddev-plugin`)
+- Namespace and handle (currently hardcoded to `viget\ddev` and `ddev-plugin`)
 - DDEV project name
 - Composer package name and metadata
 - Craft site name and URL
@@ -120,7 +126,7 @@ And rename all placeholder values throughout the repo.
 
 ## Future: Testing Setup
 
-Craft CMS includes a Codeception test framework in `src/test/` with an example test suite. When we're ready to add tests:
+Craft CMS ships a Codeception test framework in its own `vendor/craftcms/cms/src/test/` directory with an example test suite. When we're ready to add tests to the starter:
 
 - Copy structure from `vendor/craftcms/cms/src/test/internal/example-test-suite/`
 - Configure `codeception.yml` at the plugin root
@@ -129,6 +135,18 @@ Craft CMS includes a Codeception test framework in `src/test/` with an example t
 - The starter should include this out of the box
 
 The Pest Craft CMS plugin is an alternative but still maturing. Codeception is the safer bet for now.
+
+---
+
+## Future: CI/CD Template
+
+The starter should include a GitHub Actions workflow that runs out of the box:
+
+- Lint PHP (PHP_CodeSniffer or PHP-CS-Fixer)
+- Run Codeception tests against a DDEV-like environment (or a standalone MariaDB/MySQL service)
+- Optionally run PHPStan for static analysis
+
+This pairs with the testing setup — once tests exist, CI should run them automatically.
 
 ---
 
@@ -142,3 +160,5 @@ _None remaining — all questions resolved during brainstorming._
 2. **How should DB be set up?** Project config only — minimal, clean.
 3. **How should users customize the template?** Document find/replace for now. Interactive script later.
 4. **What testing framework?** Codeception, matching Craft CMS core.
+5. **What license?** Decide when we open-source. MIT is the likely choice but no need to lock it in now.
+6. **Should the starter include CI out of the box?** Decide later. Focus on the core scaffold first.
