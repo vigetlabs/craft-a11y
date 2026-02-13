@@ -1,0 +1,16 @@
+# Exclude development-only folders and files from distribution archives
+craft/ export-ignore
+.ddev/ export-ignore
+.github/ export-ignore
+tests/ export-ignore
+.vscode/ export-ignore
+.idea/ export-ignore
+public/ export-ignore
+vendor/ export-ignore
+
+# Common root files not needed in dist archives
+composer.lock export-ignore
+.gitignore export-ignore
+.editorconfig export-ignore
+.env* export-ignore
+phpunit.xml* export-ignore

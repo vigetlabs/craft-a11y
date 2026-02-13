@@ -1,0 +1,55 @@
+{
+    "name": "viget/ddev-plugin",
+    "description": "Your plugin’s package description",
+    "type": "craft-plugin",
+    "keywords": ["some", "keywords", "here"],
+    "license": "MIT",
+    "authors": [
+      {
+        "name": "Developer Name",
+        "homepage": "https://developer-website.tld"
+      }
+    ],
+    "support": {
+      "email": "email@developer-website.tld",
+      "issues": "https://github.com/developer/repo/issues?state=open",
+      "source": "https://github.com/developer/repo",
+      "docs": "https://github.com/developer/repo/blob/master/README.md"
+    },
+    "require": {
+      "craftcms/cms": "^5.3.0"
+    },
+    "autoload": {
+      "psr-4": {
+        "viget\\ddev\\": "src/"
+      }
+    },
+    "extra": {
+      "name": "DDEV Plugin",
+      "handle": "ddev-plugin",
+      "class": "viget\\ddev\\Plugin"
+    },
+    "archive": {
+      "exclude": [
+        "craft",
+        ".ddev",
+        ".github",
+        "tests",
+        ".vscode",
+        ".idea",
+        "public",
+        "vendor",
+        "composer.lock",
+        ".gitignore",
+        ".editorconfig",
+        ".env*",
+        "phpunit.xml*"
+      ]
+    },
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true,
+            "craftcms/plugin-installer": true
+        }
+    }
+}
