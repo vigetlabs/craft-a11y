@@ -362,14 +362,14 @@ Rename the scaffold from `viget/ddev-plugin` to `viget/craft-a11y-checker`. This
 
 **Tasks:**
 
-- [ ] Rename PHP namespace: `viget\ddev` -> `viget\a11ychecker` in `src/Plugin.php`
-- [ ] Update root `composer.json`: package name (`viget/craft-a11y-checker`), PSR-4 autoload (`viget\\a11ychecker\\` -> `src/`), `extra.handle` (`viget-a11y-checker`), `extra.class` (`viget\a11ychecker\Plugin`), `extra.name` (`Viget A11y Checker`)
-- [ ] Update `craft-install/composer.json`: require `viget/craft-a11y-checker` instead of `viget/ddev-plugin`
-- [ ] Update `craft-install/config/project/project.yaml`: plugin handle to `viget-a11y-checker`
-- [ ] Remove `Craft::dd('Hello World')` from `Plugin.php`
-- [ ] Run `ddev composer install --dir craft-install` to re-symlink
-- [ ] Run `ddev craft project-config/apply` to verify plugin loads
-- [ ] Create directory structure: `src/controllers/`, `src/assets/`, `resources/js/vendor/`, `resources/css/`
+- [x] Rename PHP namespace: `viget\ddev` -> `viget\a11ychecker` in `src/Plugin.php`
+- [x] Update root `composer.json`: package name (`viget/craft-a11y-checker`), PSR-4 autoload (`viget\\a11ychecker\\` -> `src/`), `extra.handle` (`viget-a11y-checker`), `extra.class` (`viget\a11ychecker\Plugin`), `extra.name` (`Viget A11y Checker`)
+- [x] Update `craft-install/composer.json`: require `viget/craft-a11y-checker` instead of `viget/ddev-plugin`
+- [x] Update `craft-install/config/project/project.yaml`: plugin handle to `viget-a11y-checker`
+- [x] Remove `Craft::dd('Hello World')` from `Plugin.php`
+- [x] Run `ddev composer install --dir craft-install` to re-symlink
+- [x] Run `ddev craft project-config/apply` to verify plugin loads
+- [x] Create directory structure: `src/controllers/`, `src/assets/`, `resources/js/vendor/`, `resources/css/`
 
 **Success criteria:** `ddev craft` runs without error. Settings > Plugins shows "Viget A11y Checker".
 

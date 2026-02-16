@@ -1,15 +1,11 @@
 <?php
 
-namespace viget\ddev;
-
-use Craft;
+namespace viget\a11ychecker;
 
 class Plugin extends \craft\base\Plugin
 {
     public function init()
     {
         parent::init();
-
-        Craft::dd('Hello World');
     }
 }

@@ -3,7 +3,7 @@
   "prefer-stable": true,
   "require": {
     "craftcms/cms": "^5.0.0",
-    "viget/ddev-plugin": "dev-main",
+    "viget/craft-a11y-checker": "dev-main",
     "vlucas/phpdotenv": "^5.4.0"
   },
   "require-dev": {
