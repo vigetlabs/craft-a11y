@@ -373,6 +373,12 @@ Rename the scaffold from `viget/ddev-plugin` to `viget/craft-a11y-checker`. This
 
 **Success criteria:** `ddev craft` runs without error. Settings > Plugins shows "Viget A11y Checker".
 
+**Verification (browser):**
+
+1. Open `https://craft-viget-a11y.ddev.site/admin` -- log in with admin/password
+2. Navigate to `https://craft-viget-a11y.ddev.site/admin/settings/plugins` -- confirm "Viget A11y Checker" appears and is enabled
+3. Navigate to `https://craft-viget-a11y.ddev.site/admin/entries/entries/9-invalid-and-enabled` -- confirm the "View" link now points to `https://craft-viget-a11y.ddev.site/entries/invalid-and-enabled` (same domain as CP, not `ddev-craft-plugin.ddev.site`)
+
 ---
 
 ### Phase 1: Button + Preview URL Controller
@@ -428,6 +434,14 @@ resources/css/a11y-checker.css         # NEW: basic styles
 - Button does NOT appear for entries without URLs, non-Entry elements, or revisions
 - Clicking button successfully retrieves the tokenized preview URL from the controller
 - ARIA live region exists in the sidebar HTML
+
+**Verification (browser):**
+
+1. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/9-invalid-and-enabled` -- confirm "Check Accessibility" button appears in the right sidebar below the Metadata section
+2. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/2-enabled-and-valid` -- confirm button also appears here
+3. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/4-disabled-and-valid` -- confirm button appears (disabled entries still have preview targets)
+4. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/8-draft-and-valid?draftId=4` -- confirm button appears (drafts have preview targets)
+5. Click "Check Accessibility" on entry ID 9 -- open browser console, confirm the controller response logs with a `url` field containing `craft-viget-a11y.ddev.site` and a `token` parameter
 
 ---
 
@@ -506,6 +520,24 @@ resources/css/a11y-checker.css         # Result styles, focus styles
 - Keyboard users can trigger check, navigate results, close slideout
 - Impact levels distinguishable without color alone
 
+**Verification (browser):**
+
+1. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/9-invalid-and-enabled` -- click "Check Accessibility":
+   - Confirm spinner/loading state appears while checking
+   - Confirm sidebar updates with violation count (expect 2+ violations: `heading-order`, `image-alt`)
+   - Confirm slideout opens with violations grouped by impact
+   - Confirm the `<img src="https://placehold.co/600x400">` snippet is shown as escaped text (not rendered as an image)
+   - Close slideout, click "View Full Results" -- confirm slideout re-opens from cached data without re-scanning
+2. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/2-enabled-and-valid` -- click "Check Accessibility":
+   - Confirm zero-violation success state (green indicator + "No violations found")
+3. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/4-disabled-and-valid` -- click "Check Accessibility":
+   - Confirm the scan works for a disabled entry (preview token allows access)
+   - Confirm no cross-origin or 404 error
+4. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/8-draft-and-valid?draftId=4` -- click "Check Accessibility":
+   - Confirm the scan works for a draft entry (preview token allows access)
+5. On entry ID 9, rapidly double-click the button -- confirm only one scan runs (no concurrent scans, no errors)
+6. Tab to the "Check Accessibility" button using keyboard -- confirm it is focusable and activates with Enter/Space
+
 ---
 
 ### Phase 3: Polish + Edge Cases
@@ -541,6 +573,13 @@ resources/css/a11y-checker.css  # Polish, dark mode
 - Plugin's own UI is accessible
 - Edge cases handled gracefully
 
+**Verification (browser):**
+
+1. Open `https://craft-viget-a11y.ddev.site/admin/entries/entries/9-invalid-and-enabled` -- run a full check, then edit the Title field and wait for autosave. Confirm the sidebar a11y section is not broken by the autosave DOM replacement.
+2. Run checks on all 4 test entries in sequence (IDs: 9, 2, 4, 8) -- confirm no console errors across any entry state
+3. On entry ID 9 after running a check, click "Re-check" -- confirm fresh results appear (not stale)
+4. Inspect the plugin's sidebar UI with browser DevTools accessibility tree -- confirm proper ARIA roles, button semantics, and heading hierarchy
+
 ## Acceptance Criteria
 
 ### Functional Requirements
@@ -574,6 +613,40 @@ resources/css/a11y-checker.css  # Polish, dark mode
 - **axe-core 4.11.x** (vendored, ~561KB minified, no npm runtime dependency)
 - **Same-domain assumption**: CP and frontend must share the same domain for V1
 - Working DDEV environment with the plugin loaded via path repository
+
+## Dev Environment & Test Data
+
+### URLs
+
+| Resource                      | URL                                                        |
+| ----------------------------- | ---------------------------------------------------------- |
+| **CP Admin**                  | `https://craft-viget-a11y.ddev.site/admin`                 |
+| **CP Login**                  | `https://craft-viget-a11y.ddev.site/admin/login`           |
+| **Entries List**              | `https://craft-viget-a11y.ddev.site/admin/entries/entries` |
+| **Frontend** (after .env fix) | `https://craft-viget-a11y.ddev.site/`                      |
+
+**Credentials:** admin / password
+
+### Dev Environment Fix Required
+
+> **Cross-domain mismatch:** The `PRIMARY_SITE_URL` in `craft-install/.env` is set to `https://ddev-craft-plugin.ddev.site/` (the old DDEV project name), but the CP runs on `https://craft-viget-a11y.ddev.site/`. This means entry frontend URLs (used in preview targets and "View" links) are on a different domain than the CP, which would trigger the plugin's cross-origin error on every check.
+>
+> **Fix in Pre-work phase:** Update `craft-install/.env` to set `PRIMARY_SITE_URL=https://craft-viget-a11y.ddev.site/`
+
+### Test Entries
+
+The Craft installation has 4 entries in the "Entries" channel section with different states and content, designed for testing:
+
+| Entry                           | Status   | Admin Edit URL                                                                         | Expected A11y Violations                                          |
+| ------------------------------- | -------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Invalid and Enabled** (ID: 9) | Live     | `https://craft-viget-a11y.ddev.site/admin/entries/entries/9-invalid-and-enabled`       | `heading-order` (H2 skipped to H3), `image-alt` (img without alt) |
+| **Enabled And Valid** (ID: 2)   | Live     | `https://craft-viget-a11y.ddev.site/admin/entries/entries/2-enabled-and-valid`         | Expected: 0 violations (clean content)                            |
+| **Disabled And Valid** (ID: 4)  | Disabled | `https://craft-viget-a11y.ddev.site/admin/entries/entries/4-disabled-and-valid`        | Requires preview token to load; tests disabled entry flow         |
+| **Draft And Valid** (ID: 8)     | Draft    | `https://craft-viget-a11y.ddev.site/admin/entries/entries/8-draft-and-valid?draftId=4` | Requires preview token to load; tests draft entry flow            |
+
+### Entry Sidebar Structure
+
+The entry edit screen has a right sidebar (accessible via "Skip to right sidebar" link) containing: Slug, Post Date, Expiry Date, and a Metadata section (Status toggle, Notes, ID, timestamps). The plugin's "Check Accessibility" button and results will be appended below this existing sidebar content via `EVENT_DEFINE_SIDEBAR_HTML`.
 
 ## Risk Analysis & Mitigation
 
