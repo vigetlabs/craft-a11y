@@ -1,0 +1,70 @@
+color: null
+description: null
+fieldLayouts:
+  1b701c59-d987-41d6-b547-4b33fc2afbc6:
+    cardThumbAlignment: end
+    tabs:
+      -
+        elementCondition: null
+        elements:
+          -
+            autocapitalize: true
+            autocomplete: false
+            autocorrect: true
+            class: null
+            dateAdded: '2026-02-16T20:44:16+00:00'
+            disabled: false
+            elementCondition: null
+            id: null
+            includeInCards: false
+            inputType: null
+            instructions: null
+            label: null
+            max: null
+            min: null
+            name: null
+            orientation: null
+            placeholder: null
+            providesThumbs: false
+            readonly: false
+            required: true
+            size: null
+            step: null
+            tip: null
+            title: null
+            type: craft\fieldlayoutelements\entries\EntryTitleField
+            uid: e68fc4ea-bf52-40d0-a0f4-a6e3715b39e1
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: '2026-02-16T20:46:11+00:00'
+            editCondition: null
+            elementCondition: null
+            fieldUid: 7c40c27f-9628-4e08-9ca7-5e432f4139fd # Body
+            handle: null
+            includeInCards: false
+            instructions: null
+            label: null
+            providesThumbs: false
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 733b6175-91a6-446c-b4af-37b8e2dcfe87
+            userCondition: null
+            warning: null
+            width: 100
+        name: Content
+        uid: 4ae7d949-6df2-4772-84c7-8586aba3a147
+        userCondition: null
+handle: entry
+hasTitleField: true
+icon: null
+name: Entry
+showSlugField: true
+showStatusField: true
+slugTranslationKeyFormat: null
+slugTranslationMethod: site
+titleFormat: null
+titleTranslationKeyFormat: null
+titleTranslationMethod: site

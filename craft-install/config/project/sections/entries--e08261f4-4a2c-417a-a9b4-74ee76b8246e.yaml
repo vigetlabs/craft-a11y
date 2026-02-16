@@ -1,0 +1,21 @@
+defaultPlacement: end
+enableVersioning: true
+entryTypes:
+  -
+    uid: 38ac1429-5d7d-4095-a21d-9ec554491e97 # Entry
+handle: entries
+maxAuthors: 1
+name: Entries
+previewTargets:
+  -
+    label: 'Primary entry page'
+    refresh: '1'
+    urlFormat: '{url}'
+propagationMethod: all
+siteSettings:
+  e222520b-fc2a-449e-8bce-b6e31285dafc:
+    enabledByDefault: true
+    hasUrls: true
+    template: _elements/entry.twig
+    uriFormat: 'entries/{slug}'
+type: channel
