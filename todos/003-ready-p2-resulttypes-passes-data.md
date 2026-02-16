@@ -1,5 +1,5 @@
 ---
-status: pending
+status: ready
 priority: p2
 issue_id: "003"
 tags: [code-review, javascript, axe-core, correctness]
@@ -71,7 +71,7 @@ The axe-core `resultTypes: ['violations']` option on line 533 tells axe to only 
 
 ## Recommended Action
 
-_To be filled during triage._
+Follow the simplicity reviewer's recommendation: **Remove the expandable passes detail panel entirely.** Keep just the pass count in the summary bar. This eliminates the data accuracy question, saves ~72 LOC (JS + CSS), and removes the `passDetails` normalization. The pass count alone is the useful metric — individual pass rule names are not actionable for content editors.
 
 ## Technical Details
 

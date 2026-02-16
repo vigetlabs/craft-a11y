@@ -1,5 +1,5 @@
 ---
-status: pending
+status: ready
 priority: p3
 issue_id: "006"
 tags: [code-review, javascript, css, simplification]
@@ -22,22 +22,23 @@ The expandable "Passed Rules" list in the slideout (28 lines JS, 6 lines normali
 
 ## Proposed Solutions
 
-### Option 1: Remove detail panel, keep count only
+### Option 1: Remove detail panel, keep count only (approved)
 
-**Approach:** Keep the pass count in the summary bar (line 243). Remove the expandable list, `passDetails` normalization, and related CSS.
+**Approach:** Remove the expandable `<details>` passes list, `passDetails` normalization, lazy toggle listener, and all `.viget-a11y-passes-*` CSS. Keep just the pass count in the slideout summary bar (line 243).
 
 **Effort:** 20 minutes | **Risk:** Low
 
-### Option 2: Keep as-is for completeness
+## Recommended Action
 
-**Approach:** Leave the passes detail UI for users who want to verify which rules passed.
-
-**Effort:** 0 | **Risk:** Low
+Remove the expandable passed-rules detail panel. Show just the pass count. Remove `passDetails` normalization, the `<details>` section (lines 302-330), lazy toggle listener, and `.viget-a11y-passes-*` CSS (lines 232-270).
 
 ## Acceptance Criteria
 
-- [ ] Pass count still shows in slideout summary
-- [ ] No dead CSS/JS if panel removed
+- [ ] Pass count still shows in slideout summary bar
+- [ ] No expandable passes list in slideout
+- [ ] `passDetails` normalization removed from JS
+- [ ] `.viget-a11y-passes-*` CSS removed
+- [ ] No dead code remaining
 
 ## Work Log
 

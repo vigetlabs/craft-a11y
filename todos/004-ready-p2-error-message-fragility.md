@@ -1,5 +1,5 @@
 ---
-status: pending
+status: ready
 priority: p2
 issue_id: "004"
 tags: [code-review, javascript, architecture, state-machine]

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: ready
 priority: p3
 issue_id: "007"
 tags: [code-review, javascript, simplification]
@@ -33,8 +33,16 @@ The `createCancelToken()` factory (lines 44-53) and 6+ `throwIfCancelled()` call
 
 **Effort:** 0 | **Risk:** Low
 
+## Recommended Action
+
+Remove `createCancelToken()` factory function and all `throwIfCancelled()` calls. The `ACTIONABLE_STATES` guard on line 421 is sufficient to prevent concurrent scans. Remove `currentToken` variable and all references.
+
 ## Acceptance Criteria
 
+- [ ] `createCancelToken()` function removed
+- [ ] All `throwIfCancelled()` calls removed
+- [ ] `currentToken` variable removed
+- [ ] `token.cancelled` check in catch block removed or replaced with simple guard
 - [ ] Scans complete correctly without concurrent scan issues
 - [ ] No stale results displayed after re-check
 

@@ -33,6 +33,7 @@ class CheckController extends Controller
         $entry = $query->one();
 
         if (!$entry) {
+            // Intentional anti-enumeration pattern
             throw new ForbiddenHttpException('Entry not found.');
         }
 
