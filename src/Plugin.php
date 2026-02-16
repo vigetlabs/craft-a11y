@@ -58,9 +58,9 @@ class Plugin extends \craft\base\Plugin
                 $bundle = $view->registerAssetBundle(A11yCheckerAsset::class);
                 $view->registerJsVar('vigetA11yAxeUrl', $bundle->baseUrl . '/js/vendor/axe.min.js');
 
-                $entryId = $entry->getCanonicalId();
-                $siteId = $entry->siteId;
-                $draftId = $entry->draftId ?: '';
+                $entryId = (int) $entry->getCanonicalId();
+                $siteId = (int) $entry->siteId;
+                $draftId = $entry->draftId ? (int) $entry->draftId : '';
 
                 $event->html .= <<<HTML
                 <div id="viget-a11y-container" data-entry-id="{$entryId}" data-site-id="{$siteId}" data-draft-id="{$draftId}">

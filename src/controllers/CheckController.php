@@ -67,9 +67,7 @@ class CheckController extends Controller
         ]);
 
         return $this->asJson([
-            'mode' => 'iframe',
             'url' => $previewUrl,
-            'siteId' => $entry->siteId,
         ]);
     }
 }

@@ -5,6 +5,7 @@
     "keywords": ["craft", "accessibility", "a11y", "axe-core", "wcag"],
     "license": "MIT",
     "require": {
+        "php": "^8.2",
         "craftcms/cms": "^5.3.0"
     },
     "autoload": {
@@ -31,7 +32,10 @@
             ".gitignore",
             ".editorconfig",
             ".env*",
-            "phpunit.xml*"
+            "phpunit.xml*",
+            "craft-install",
+            "docs",
+            "CLAUDE.md"
         ]
     },
     "config": {

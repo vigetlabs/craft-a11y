@@ -229,53 +229,12 @@
   margin: 4px 0 0;
 }
 
-/* Passes section */
-.viget-a11y-passes-section {
-  margin-top: 16px;
-  border: 1px solid var(--gray-200, #e5e7eb);
-  border-radius: 4px;
-}
-
-.viget-a11y-passes-section > summary {
-  cursor: pointer;
-  padding: 10px 14px;
-  user-select: none;
-}
-
-.viget-a11y-passes-section > summary h3 {
-  display: inline;
-  font-size: 14px;
-  font-weight: 500;
-  margin: 0;
-}
-
-.viget-a11y-pass-list {
-  padding: 0 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.viget-a11y-pass-item {
-  display: flex;
-  gap: 6px;
-  align-items: flex-start;
-  font-size: 13px;
-}
-
-.viget-a11y-pass-icon {
-  color: var(--green-600, #059669);
-  font-weight: bold;
-  flex-shrink: 0;
-}
-
 /* Focus styles */
 .viget-a11y-check-btn:focus-visible,
 .viget-a11y-view-link:focus-visible,
 .viget-a11y-recheck-btn:focus-visible,
 .viget-a11y-rule-link:focus-visible,
-.viget-a11y-impact-group-header:focus-visible,
-.viget-a11y-passes-section > summary:focus-visible {
+.viget-a11y-impact-group-header:focus-visible {
   outline: 2px solid var(--focus-ring, #2563eb);
   outline-offset: 2px;
 }

@@ -35,22 +35,10 @@
   const draftId = container.dataset.draftId || null;
 
   let currentState = State.IDLE;
-  let currentToken = null;
   let cachedAxeSource = null;
   let lastResults = null;
+  let lastErrorMessage = null;
   let slideoutInstance = null;
-
-  // --- Cancellation Token ---
-  function createCancelToken() {
-    let cancelled = false;
-    return {
-      get cancelled() { return cancelled; },
-      cancel() { cancelled = true; },
-      throwIfCancelled() {
-        if (cancelled) throw new Error('Cancelled');
-      },
-    };
-  }
 
   // --- DOM Helpers ---
   function getContainer() {
@@ -110,7 +98,7 @@
         btn.disabled = false;
         btn.textContent = 'Check Accessibility';
         statusEl.textContent = '';
-        resultsEl.innerHTML = '';
+        resultsEl.replaceChildren();
         break;
 
       case State.FETCHING_URL:
@@ -120,7 +108,7 @@
         btn.disabled = true;
         btn.textContent = 'Checking…';
         statusEl.textContent = 'Checking accessibility…';
-        resultsEl.innerHTML = '';
+        resultsEl.replaceChildren();
         break;
 
       case State.COMPLETE:
@@ -132,6 +120,7 @@
       case State.ERROR:
         btn.disabled = false;
         btn.textContent = 'Try Again';
+        statusEl.textContent = lastErrorMessage || 'An error occurred.';
         break;
     }
   }
@@ -144,7 +133,7 @@
     const violationCount = violations.length;
     const passCount = passes;
 
-    resultsEl.innerHTML = '';
+    resultsEl.replaceChildren();
 
     if (violationCount === 0) {
       statusEl.textContent = 'Check complete: No violations found';
@@ -221,6 +210,12 @@
   function destroySlideout() {
     if (slideoutInstance) {
       slideoutInstance.close();
+      if (slideoutInstance.$container) {
+        slideoutInstance.$container.remove();
+      }
+      if (typeof slideoutInstance.destroy === 'function') {
+        slideoutInstance.destroy();
+      }
       slideoutInstance = null;
     }
   }
@@ -297,36 +292,6 @@
       }
 
       wrapper.appendChild(violationsSection);
-    }
-
-    // Passes section (collapsed, lazy-rendered)
-    if (passes > 0) {
-      const passSection = el('details', { className: 'viget-a11y-passes-section' });
-      const passSummary = el('summary', {}, [
-        el('h3', { textContent: 'Passed Rules (' + passes + ')' }),
-      ]);
-      passSection.appendChild(passSummary);
-
-      if (lastResults.passDetails && lastResults.passDetails.length > 0) {
-        let passListBuilt = false;
-        passSection.addEventListener('toggle', function () {
-          if (passSection.open && !passListBuilt) {
-            passListBuilt = true;
-            const passList = el('div', { className: 'viget-a11y-pass-list' });
-            for (const rule of lastResults.passDetails) {
-              const item = el('div', { className: 'viget-a11y-pass-item' });
-              item.appendChild(el('span', { className: 'viget-a11y-pass-icon', textContent: '\u2713' }));
-              const text = el('span');
-              text.textContent = rule.description || rule.id;
-              item.appendChild(text);
-              passList.appendChild(item);
-            }
-            passSection.appendChild(passList);
-          }
-        });
-      }
-
-      wrapper.appendChild(passSection);
     }
 
     return $(wrapper);
@@ -420,11 +385,6 @@
   async function startScan() {
     if (!ACTIONABLE_STATES.includes(currentState)) return;
 
-    // Cancel any previous scan
-    if (currentToken) currentToken.cancel();
-    const token = createCancelToken();
-    currentToken = token;
-
     // Reset slideout
     destroySlideout();
     lastResults = null;
@@ -436,7 +396,6 @@
     try {
       // 1. Fetch preview URL
       setState(State.FETCHING_URL);
-      token.throwIfCancelled();
 
       const data = { entryId, siteId };
       if (draftId) data.draftId = draftId;
@@ -446,7 +405,6 @@
         'viget-a11y-checker/check/preview-url',
         { data },
       );
-      token.throwIfCancelled();
 
       const previewUrl = response.data.url;
 
@@ -482,14 +440,10 @@
         iframe.src = previewUrl;
       });
 
-      token.throwIfCancelled();
-
       // 3. Wait for content to settle
       await new Promise(function (resolve) {
         setTimeout(resolve, AXE_SETTLE_DELAY_MS);
       });
-
-      token.throwIfCancelled();
 
       // 4. Verify iframe accessibility (cross-origin check)
       if (!iframe.isConnected) {
@@ -506,14 +460,12 @@
 
       // 5. Inject axe-core
       setState(State.INJECTING_AXE);
-      token.throwIfCancelled();
 
       if (!cachedAxeSource) {
         const axeResponse = await fetch(vigetA11yAxeUrl);
         if (!axeResponse.ok) throw new Error('AXE_FETCH_FAILED');
         cachedAxeSource = await axeResponse.text();
       }
-      token.throwIfCancelled();
 
       const script = contentDoc.createElement('script');
       script.textContent = cachedAxeSource;
@@ -525,14 +477,11 @@
 
       // 6. Run axe-core
       setState(State.RUNNING_AXE);
-      token.throwIfCancelled();
 
       const results = await iframe.contentWindow.axe.run(contentDoc, {
         runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
         resultTypes: ['violations'],
       });
-
-      token.throwIfCancelled();
 
       if (!iframe.isConnected) {
         throw new Error('IFRAME_DISCONNECTED');
@@ -556,24 +505,14 @@
         };
       });
 
-      const passDetails = (results.passes || []).map(function (p) {
-        return {
-          id: p.id,
-          description: p.description,
-        };
-      });
-
       lastResults = {
         violations: normalizedViolations,
         passes: (results.passes || []).length,
-        passDetails: passDetails,
       };
 
       setState(State.COMPLETE);
 
     } catch (err) {
-      if (token.cancelled) return;
-
       let message;
       switch (err.message) {
         case 'TIMEOUT':
@@ -597,8 +536,7 @@
           message = 'An error occurred during the accessibility check. Please try again.';
       }
 
-      const statusEl = getStatusEl();
-      if (statusEl) statusEl.textContent = message;
+      lastErrorMessage = message;
       setState(State.ERROR);
 
     } finally {
@@ -608,8 +546,10 @@
   }
 
   // --- Event Binding ---
-  const btn = container.querySelector('.viget-a11y-check-btn');
-  btn.addEventListener('click', function () {
-    startScan();
-  });
+  const btn = getBtn();
+  if (btn) {
+    btn.addEventListener('click', function () {
+      startScan();
+    });
+  }
 })();
