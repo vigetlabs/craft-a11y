@@ -1,6 +1,8 @@
 /* --- Sidebar --- */
 #viget-a11y-container {
   margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gray-200, #e5e7eb);
 }
 
 .viget-a11y-sidebar {

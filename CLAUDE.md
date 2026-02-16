@@ -8,9 +8,12 @@ Craft CMS 5.x plugin development scaffold using DDEV for the local runtime. The 
 
 ## Architecture
 
-- **`src/`** — Plugin source code. PSR-4 namespace `viget\ddev\` maps here. Entry point is `src/Plugin.php` (extends `craft\base\Plugin`).
-- **`composer.json`** (root) — Defines the plugin package (`viget/ddev-plugin`, type `craft-plugin`, handle `ddev-plugin`).
-- **`craft-install/`** — Full Craft CMS app. Its `composer.json` has a `type: path` repository pointing to `../`, which symlinks the root plugin into `craft-install/vendor/viget/ddev-plugin`. Edits to `src/` are reflected immediately.
+- **`src/`** — Plugin source code. PSR-4 namespace `viget\a11ychecker\` maps here. Entry point is `src/Plugin.php` (extends `craft\base\Plugin`).
+- **`src/controllers/CheckController.php`** — Returns tokenized preview URLs for entries.
+- **`src/assets/A11yCheckerAsset.php`** — CP asset bundle (JS/CSS, lazy-loads axe-core).
+- **`resources/`** — Frontend assets: `js/a11y-checker.js` (state machine, iframe scan, slideout), `js/vendor/axe.min.js` (vendored axe-core v4.11.1), `css/a11y-checker.css`.
+- **`composer.json`** (root) — Defines the plugin package (`viget/craft-a11y-checker`, type `craft-plugin`, handle `viget-a11y-checker`).
+- **`craft-install/`** — Full Craft CMS app. Its `composer.json` has a `type: path` repository pointing to `../`, which symlinks the root plugin into `craft-install/vendor/viget/craft-a11y-checker`. Edits to `src/` are reflected immediately.
 - **`craft`** (root) — PHP CLI script that bootstraps via `craft-install/bootstrap.php` and runs Craft's console app. Use this instead of `craft-install/craft`.
 - **`config/`**, **`storage/`**, **`tests/`** — Plugin-level directories (currently empty scaffolds).
 
@@ -23,7 +26,8 @@ ddev start                          # Start the environment
 ddev ssh                            # Shell into the web container
 ddev craft <command>                # Run Craft CLI (e.g., migrate/all, project-config/apply)
 ddev composer install               # Installs plugin dependencies (runs at repo root)
-ddev composer install --dir craft-install  # Installs Craft app dependencies
+ddev exec -d /var/www/html/craft-install composer install  # Installs Craft app dependencies
+ddev craft clear-caches/cp-resources  # Clear CP resources after JS/CSS changes
 ```
 
 ## DDEV Configuration
@@ -35,7 +39,7 @@ ddev composer install --dir craft-install  # Installs Craft app dependencies
 
 ## Key Relationship: Root ↔ craft-install
 
-The `craft-install/composer.json` requires `"viget/ddev-plugin": "dev-main"` and lists the repo root (`../`) as a path repository. Composer installs it as a symlink, so `craft-install/vendor/viget/ddev-plugin` → repo root. This means:
+The `craft-install/composer.json` requires `"viget/craft-a11y-checker": "dev-main"` and lists the repo root (`../`) as a path repository. Composer installs it as a symlink, so `craft-install/vendor/viget/craft-a11y-checker` → repo root. This means:
 
 - Plugin code changes in `src/` are live immediately
 - Root `composer.json` defines the plugin metadata (name, handle, autoload, dependencies)

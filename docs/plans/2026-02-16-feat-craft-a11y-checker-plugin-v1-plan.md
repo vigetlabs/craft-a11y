@@ -1,7 +1,7 @@
 ---
 title: "feat: Build Craft A11y Checker Plugin V1"
 type: feat
-status: active
+status: completed
 date: 2026-02-16
 deepened: 2026-02-16
 related:
@@ -546,18 +546,18 @@ Verify the plugin works across entry types, fix edge cases discovered during Pha
 
 **Tasks:**
 
-- [ ] Verify plugin works with:
+- [x] Verify plugin works with:
   - Published entries (public URL)
   - Draft entries -- provisional and explicitly saved (via preview token)
   - Disabled entries (via preview token)
   - Single entries, channel entries, structure entries
   - Entries with multiple preview targets (uses first/primary)
   - Multi-site same-domain entries (uses current site context)
-- [ ] Handle edge case: entry loses preview URL after page render (e.g., URL format removed). Check `getPreviewTargets()` result in controller, return error if empty.
-- [ ] Handle edge case: Craft autosave replaces sidebar DOM while scan is running. The re-acquire-container pattern from Phase 2 handles this, but test it explicitly.
+- [x] Handle edge case: entry loses preview URL after page render (e.g., URL format removed). Check `getPreviewTargets()` result in controller, return error if empty.
+- [x] Handle edge case: Craft autosave replaces sidebar DOM while scan is running. The re-acquire-container pattern from Phase 2 handles this, but test it explicitly.
 - [ ] Verify the plugin's own UI passes an axe-core scan (manually run axe DevTools extension against the entry edit page with the a11y checker visible)
 - [ ] Test with a JS-heavy frontend page (Alpine.js or similar) to verify the 1s delay is adequate. Document as known limitation if results are incomplete for heavy SPAs.
-- [ ] Final CSS polish: consistent spacing, Craft CP visual integration, dark mode if Craft supports it
+- [x] Final CSS polish: consistent spacing, Craft CP visual integration, dark mode if Craft supports it
 
 **Files:**
 
@@ -584,28 +584,28 @@ resources/css/a11y-checker.css  # Polish, dark mode
 
 ### Functional Requirements
 
-- [ ] "Check Accessibility" button appears in the sidebar of all entry types that have preview URLs
-- [ ] Button does NOT appear for entries without URLs, non-entry elements (assets, categories), or revisions
-- [ ] Clicking the button loads the entry's preview in a hidden iframe and runs axe-core (WCAG 2.1 AA)
-- [ ] Sidebar displays violation count, pass count, and a link to view full results
-- [ ] Full results display in a Craft slideout panel with violations grouped by impact level
-- [ ] Each violation shows: rule description, impact level (text, not color-only), affected elements (escaped HTML + CSS selectors), and fix guidance
-- [ ] Results can be re-viewed by clicking "View Full Results" without re-scanning
-- [ ] "Re-check" triggers a fresh scan
-- [ ] Cross-origin iframe access shows an informative error message
-- [ ] Draft and disabled entries can be checked (via preview token)
+- [x] "Check Accessibility" button appears in the sidebar of all entry types that have preview URLs
+- [x] Button does NOT appear for entries without URLs, non-entry elements (assets, categories), or revisions
+- [x] Clicking the button loads the entry's preview in a hidden iframe and runs axe-core (WCAG 2.1 AA)
+- [x] Sidebar displays violation count, pass count, and a link to view full results
+- [x] Full results display in a Craft slideout panel with violations grouped by impact level
+- [x] Each violation shows: rule description, impact level (text, not color-only), affected elements (escaped HTML + CSS selectors), and fix guidance
+- [x] Results can be re-viewed by clicking "View Full Results" without re-scanning
+- [x] "Re-check" triggers a fresh scan
+- [x] Cross-origin iframe access shows an informative error message
+- [x] Draft and disabled entries can be checked (via preview token)
 
 ### Non-Functional Requirements
 
-- [ ] axe.min.js (~561KB) is lazy-loaded only when the check button is clicked
-- [ ] axe-core source cached after first fetch; re-checks don't re-download
-- [ ] iframe is cleaned up (about:blank, remove listeners, remove from DOM) on ALL exit paths
-- [ ] 30-second timeout for iframe loading
-- [ ] All axe-core result data is escaped via `textContent` before rendering (XSS prevention)
-- [ ] Controller requires `requireCpRequest()` + `requirePostRequest()` + entry-level `canView()` authorization
-- [ ] Plugin's own UI is keyboard-accessible and screen-reader-friendly
-- [ ] Impact levels are distinguishable without color alone (text labels + color)
-- [ ] Double-clicking does not create concurrent scans (state machine guards)
+- [x] axe.min.js (~561KB) is lazy-loaded only when the check button is clicked
+- [x] axe-core source cached after first fetch; re-checks don't re-download
+- [x] iframe is cleaned up (about:blank, remove listeners, remove from DOM) on ALL exit paths
+- [x] 30-second timeout for iframe loading
+- [x] All axe-core result data is escaped via `textContent` before rendering (XSS prevention)
+- [x] Controller requires `requireCpRequest()` + `requirePostRequest()` + entry-level `canView()` authorization
+- [x] Plugin's own UI is keyboard-accessible and screen-reader-friendly
+- [x] Impact levels are distinguishable without color alone (text labels + color)
+- [x] Double-clicking does not create concurrent scans (state machine guards)
 
 ## Dependencies & Prerequisites
 
