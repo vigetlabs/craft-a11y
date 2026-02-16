@@ -19,12 +19,18 @@ class CheckController extends Controller
 
         $entryId = (int) $this->request->getRequiredBodyParam('entryId');
         $siteId = (int) $this->request->getRequiredBodyParam('siteId');
+        $draftId = $this->request->getBodyParam('draftId');
 
-        $entry = Entry::find()
+        $query = Entry::find()
             ->id($entryId)
             ->siteId($siteId)
-            ->status(null)
-            ->one();
+            ->status(null);
+
+        if ($draftId) {
+            $query->draftId((int) $draftId);
+        }
+
+        $entry = $query->one();
 
         if (!$entry) {
             throw new ForbiddenHttpException('Entry not found.');

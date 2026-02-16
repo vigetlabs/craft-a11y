@@ -451,12 +451,12 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
 
 **Tasks:**
 
-- [ ] Download `axe.min.js` v4.11.x (latest stable from npm or jsDelivr) and place in `resources/js/vendor/`. Add a comment at the top with version number and download source for supply chain verification.
-- [ ] Implement the state machine in `a11y-checker.js`:
+- [x] Download `axe.min.js` v4.11.x (latest stable from npm or jsDelivr) and place in `resources/js/vendor/`. Add a comment at the top with version number and download source for supply chain verification.
+- [x] Implement the state machine in `a11y-checker.js`:
   - States: `IDLE`, `FETCHING_URL`, `LOADING_IFRAME`, `INJECTING_AXE`, `RUNNING_AXE`, `COMPLETE`, `ERROR`
   - Guard button clicks: ignore if not in `IDLE`, `COMPLETE`, or `ERROR`
   - Create a cancellation token per scan cycle
-- [ ] Implement the iframe flow:
+- [x] Implement the iframe flow:
   - Create hidden iframe: `sandbox="allow-scripts allow-same-origin"`, `style="position:absolute;width:0;height:0;border:0;overflow:hidden"`
   - Set `src` to the preview URL from Phase 1
   - Timeout: 30 seconds. Cancel on load event. Load event cancels timeout.
@@ -466,12 +466,12 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
   - Collect and normalize results (strip to display-relevant fields only: `id`, `impact`, `description`, `help`, `helpUrl`, and per node: `html` truncated to 500 chars, `target`, `failureSummary`)
   - Transition to COMPLETE. Store normalized results in a JS variable.
   - Clean up iframe in `finally` block (navigate to `about:blank`, remove listeners, remove from DOM, null references)
-- [ ] Implement sidebar summary update:
+- [x] Implement sidebar summary update:
   - Re-acquire container via `document.querySelector('#viget-a11y-container')` before every DOM write (handles Craft autosave DOM replacement)
   - COMPLETE state: show violation count (with impact breakdown if > 0), pass count, "View Full Results" link
   - Zero violations: green indicator + "No violations found" + pass count
   - ARIA live region announces: "Check complete: X violations found"
-- [ ] Implement slideout panel using `Craft.Slideout`:
+- [x] Implement slideout panel using `Craft.Slideout`:
   - Pass `triggerElement` option pointing to the button (focus returns on close)
   - Build content as jQuery element with:
     - Summary bar: total violations and passes
@@ -482,16 +482,16 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
   - HTML-escape ALL axe-core output via `textContent`. Validate `helpUrl` starts with `https://` before rendering as link.
   - "View Full Results" link re-opens slideout from stored results variable (no re-scan)
   - "Re-check" button transitions to `IDLE` then triggers a new scan
-- [ ] Build `resources/css/a11y-checker.css`:
+- [x] Build `resources/css/a11y-checker.css`:
   - Impact level styling with text labels AND color (not color-only)
   - Code block styling for HTML snippets (monospace, light background)
   - Collapsible section expand/collapse
   - Focus-visible styles for interactive elements
-- [ ] Keyboard accessibility (built in, not bolted on):
+- [x] Keyboard accessibility (built in, not bolted on):
   - Button: native `<button>` element (focusable by default, Enter/Space activates)
   - Slideout: `closeOnEsc: true`. Tab-navigable results. Heading hierarchy (`h2` for slideout title, `h3` for impact groups, `h4` for rules).
   - Focus management: Craft.Slideout handles focus trapping. `triggerElement` returns focus on close.
-- [ ] Error handling:
+- [x] Error handling:
   - Timeout: "The page took too long to load. Check that the entry's URL is accessible and try again."
   - Cross-origin (`DOMException`): "Accessibility checking is not available for this site because its frontend is on a different domain than the control panel."
   - Load failure: "Could not load the entry's preview. The page may have an error."

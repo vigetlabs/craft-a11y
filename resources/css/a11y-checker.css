@@ -1,3 +1,4 @@
+/* --- Sidebar --- */
 #viget-a11y-container {
   margin-top: 14px;
 }
@@ -19,4 +20,260 @@
 .viget-a11y-status {
   font-size: 12px;
   color: var(--gray-600);
+}
+
+/* Sidebar Summary */
+.viget-a11y-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.viget-a11y-summary--pass {
+  background: var(--green-050, #ecfdf5);
+  color: var(--green-600, #059669);
+}
+
+.viget-a11y-summary--fail {
+  background: var(--red-050, #fef2f2);
+}
+
+.viget-a11y-summary-icon {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.viget-a11y-pass-count {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+.viget-a11y-view-link {
+  margin-top: 4px;
+}
+
+/* --- Impact Badges --- */
+.viget-a11y-impact {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.viget-a11y-impact--critical {
+  background: var(--red-100, #fee2e2);
+  color: var(--red-700, #b91c1c);
+}
+
+.viget-a11y-impact--serious {
+  background: var(--orange-100, #ffedd5);
+  color: var(--orange-700, #c2410c);
+}
+
+.viget-a11y-impact--moderate {
+  background: var(--yellow-100, #fef9c3);
+  color: var(--yellow-700, #a16207);
+}
+
+.viget-a11y-impact--minor {
+  background: var(--blue-100, #dbeafe);
+  color: var(--blue-700, #1d4ed8);
+}
+
+/* --- Slideout --- */
+.viget-a11y-slideout {
+  padding: 24px;
+  max-width: 600px;
+}
+
+.viget-a11y-slideout-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.viget-a11y-slideout-summary {
+  font-size: 14px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--gray-050, #f9fafb);
+  border-radius: 4px;
+}
+
+.viget-a11y-slideout-violations {
+  font-weight: 600;
+  color: var(--red-600, #dc2626);
+}
+
+.viget-a11y-slideout-pass {
+  font-weight: 600;
+  color: var(--green-600, #059669);
+}
+
+.viget-a11y-recheck-btn {
+  margin-bottom: 16px;
+}
+
+/* Impact groups */
+.viget-a11y-impact-group {
+  margin-bottom: 8px;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: 4px;
+}
+
+.viget-a11y-impact-group-header {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.viget-a11y-impact-group-header::-webkit-details-marker {
+  margin-right: 4px;
+}
+
+.viget-a11y-rule-list {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Rule cards */
+.viget-a11y-rule-card {
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.viget-a11y-rule-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.viget-a11y-rule-desc {
+  font-size: 13px;
+  color: var(--gray-600);
+  margin: 0 0 6px;
+}
+
+.viget-a11y-rule-link {
+  font-size: 12px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+/* Node elements */
+.viget-a11y-nodes {
+  margin-top: 8px;
+}
+
+.viget-a11y-nodes strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.viget-a11y-node {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: var(--gray-050, #f9fafb);
+  border-radius: 3px;
+}
+
+.viget-a11y-node-html {
+  display: block;
+  font-family: var(--font-mono, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 6px 8px;
+  background: var(--gray-100, #f3f4f6);
+  border-radius: 3px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-bottom: 4px;
+}
+
+.viget-a11y-node-selector {
+  display: block;
+  font-size: 11px;
+  color: var(--gray-500);
+  font-family: var(--font-mono, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace);
+  margin-bottom: 4px;
+}
+
+.viget-a11y-node-fix {
+  font-size: 12px;
+  color: var(--gray-600);
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
+
+.viget-a11y-nodes-more {
+  font-size: 12px;
+  color: var(--gray-500);
+  font-style: italic;
+  margin: 4px 0 0;
+}
+
+/* Passes section */
+.viget-a11y-passes-section {
+  margin-top: 16px;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: 4px;
+}
+
+.viget-a11y-passes-section > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  user-select: none;
+}
+
+.viget-a11y-passes-section > summary h3 {
+  display: inline;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.viget-a11y-pass-list {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.viget-a11y-pass-item {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.viget-a11y-pass-icon {
+  color: var(--green-600, #059669);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* Focus styles */
+.viget-a11y-check-btn:focus-visible,
+.viget-a11y-view-link:focus-visible,
+.viget-a11y-recheck-btn:focus-visible,
+.viget-a11y-rule-link:focus-visible,
+.viget-a11y-impact-group-header:focus-visible,
+.viget-a11y-passes-section > summary:focus-visible {
+  outline: 2px solid var(--focus-ring, #2563eb);
+  outline-offset: 2px;
 }
