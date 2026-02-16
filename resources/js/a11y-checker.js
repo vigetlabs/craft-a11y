@@ -210,12 +210,7 @@
   function destroySlideout() {
     if (slideoutInstance) {
       slideoutInstance.close();
-      if (slideoutInstance.$container) {
-        slideoutInstance.$container.remove();
-      }
-      if (typeof slideoutInstance.destroy === 'function') {
-        slideoutInstance.destroy();
-      }
+      slideoutInstance.destroy();
       slideoutInstance = null;
     }
   }
