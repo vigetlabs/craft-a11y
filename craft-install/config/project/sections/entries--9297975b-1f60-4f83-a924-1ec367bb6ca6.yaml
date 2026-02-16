@@ -2,7 +2,7 @@ defaultPlacement: end
 enableVersioning: true
 entryTypes:
   -
-    uid: 38ac1429-5d7d-4095-a21d-9ec554491e97 # Entry
+    uid: fe68e0f6-3f38-4dcc-bc22-64b99379d1da # Entry
 handle: entries
 maxAuthors: 1
 name: Entries
@@ -13,7 +13,7 @@ previewTargets:
     urlFormat: '{url}'
 propagationMethod: all
 siteSettings:
-  e222520b-fc2a-449e-8bce-b6e31285dafc:
+  7eca1d8a-4369-4cb5-a863-e0403d5ee5f2: # Craft A11y Plugin
     enabledByDefault: true
     hasUrls: true
     template: _elements/entry.twig

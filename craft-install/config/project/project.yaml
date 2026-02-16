@@ -1,6 +1,25 @@
-dateModified: 1771274787
+dateModified: 1771276029
+email:
+  fromEmail: joshua.pease@viget.com
+  fromName: 'Craft A11y Plugin'
+  transportType: craft\mail\transportadapters\Sendmail
 meta:
   __names__:
-    7c40c27f-9628-4e08-9ca7-5e432f4139fd: Body # Body
-    38ac1429-5d7d-4095-a21d-9ec554491e97: Entry # Entry
-    e08261f4-4a2c-417a-a9b4-74ee76b8246e: Entries # Entries
+    7eca1d8a-4369-4cb5-a863-e0403d5ee5f2: 'Craft A11y Plugin' # Craft A11y Plugin
+    0615ab6e-c9ba-4519-a7e6-da507a5b671a: Body # Body
+    9297975b-1f60-4f83-a924-1ec367bb6ca6: Entries # Entries
+    c3d7daef-4692-4d35-bc37-b0e7a4d62055: 'Craft A11y Plugin' # Craft A11y Plugin
+    fe68e0f6-3f38-4dcc-bc22-64b99379d1da: Entry # Entry
+system:
+  edition: solo
+  live: true
+  name: 'Craft A11y Plugin'
+  schemaVersion: 5.8.0.3
+  timeZone: America/Los_Angeles
+users:
+  allowPublicRegistration: false
+  defaultGroup: null
+  photoSubpath: null
+  photoVolumeUid: null
+  require2fa: false
+  requireEmailVerification: true

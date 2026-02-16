@@ -28,7 +28,7 @@ ddev composer install --dir craft-install  # Installs Craft app dependencies
 
 ## DDEV Configuration
 
-- Project name: `ddev-craft-plugin` → https://ddev-craft-plugin.ddev.site
+- Project name: `craft-viget-a11y` → https://craft-viget-a11y.ddev.site
 - Type: `craftcms`, docroot: `craft-install/web`
 - PHP 8.3, MariaDB 10.11, Nginx
 - `composer_root` is set to `.` so `ddev composer` operates on the plugin's root `composer.json` (overrides the `craftcms` type default of `craft-install/`)

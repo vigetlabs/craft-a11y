@@ -1,6 +1,6 @@
 columnSuffix: null
 handle: body
-instructions: 'Markdown based body copy'
+instructions: 'Markdown formatted body copy'
 name: Body
 searchable: false
 settings:

@@ -1,7 +1,7 @@
 color: null
 description: null
 fieldLayouts:
-  1b701c59-d987-41d6-b547-4b33fc2afbc6:
+  3ad6cd6c-5e34-47a7-8a8f-3e1e7797e488:
     cardThumbAlignment: end
     tabs:
       -
@@ -12,7 +12,7 @@ fieldLayouts:
             autocomplete: false
             autocorrect: true
             class: null
-            dateAdded: '2026-02-16T20:44:16+00:00'
+            dateAdded: '2026-02-16T21:05:42+00:00'
             disabled: false
             elementCondition: null
             id: null
@@ -33,15 +33,15 @@ fieldLayouts:
             tip: null
             title: null
             type: craft\fieldlayoutelements\entries\EntryTitleField
-            uid: e68fc4ea-bf52-40d0-a0f4-a6e3715b39e1
+            uid: 7119dd92-29b9-423c-9fbe-7aa41a55ddf0
             userCondition: null
             warning: null
             width: 100
           -
-            dateAdded: '2026-02-16T20:46:11+00:00'
+            dateAdded: '2026-02-16T21:07:08+00:00'
             editCondition: null
             elementCondition: null
-            fieldUid: 7c40c27f-9628-4e08-9ca7-5e432f4139fd # Body
+            fieldUid: 0615ab6e-c9ba-4519-a7e6-da507a5b671a # Body
             handle: null
             includeInCards: false
             instructions: null
@@ -50,12 +50,12 @@ fieldLayouts:
             required: false
             tip: null
             type: craft\fieldlayoutelements\CustomField
-            uid: 733b6175-91a6-446c-b4af-37b8e2dcfe87
+            uid: db506f97-60c1-4e94-9f4a-df6c0d31a0f4
             userCondition: null
             warning: null
             width: 100
         name: Content
-        uid: 4ae7d949-6df2-4772-84c7-8586aba3a147
+        uid: 157f1eb3-5084-4223-9506-12e6f1a09be6
         userCondition: null
 handle: entry
 hasTitleField: true

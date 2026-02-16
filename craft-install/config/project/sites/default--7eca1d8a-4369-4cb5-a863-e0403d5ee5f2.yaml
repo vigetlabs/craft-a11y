@@ -2,7 +2,7 @@ baseUrl: $PRIMARY_SITE_URL
 handle: default
 hasUrls: true
 language: en
-name: 'Plugin Demo Site'
+name: 'Craft A11y Plugin'
 primary: true
-siteGroup: ae7489a1-f3f7-4ef5-a9ca-92a83aef69a3 # Plugin Demo Site
+siteGroup: c3d7daef-4692-4d35-bc37-b0e7a4d62055 # Craft A11y Plugin
 sortOrder: 1
