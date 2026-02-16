@@ -387,12 +387,12 @@ Add the "Check Accessibility" button to entry sidebars and build the controller 
 
 **Tasks:**
 
-- [ ] Create `src/assets/A11yCheckerAsset.php`:
+- [x] Create `src/assets/A11yCheckerAsset.php`:
   - `$sourcePath` pointing to `resources/` directory
   - `$depends = [CpAsset::class]`
   - `$js = ['js/a11y-checker.js']`, `$css = ['css/a11y-checker.css']`
   - axe.min.js NOT in `$js` array (lazy-loaded)
-- [ ] In `Plugin.php`, register `EVENT_DEFINE_SIDEBAR_HTML` handler on `Entry::class`:
+- [x] In `Plugin.php`, register `EVENT_DEFINE_SIDEBAR_HTML` handler on `Entry::class`:
   - `$event->sender` gives the Entry instance
   - Skip if `$entry->getPreviewTargets()` returns empty
   - Skip if `$entry->getIsRevision()` returns true
@@ -400,23 +400,23 @@ Add the "Check Accessibility" button to entry sidebars and build the controller 
   - Pass vendored axe.min.js published URL to JS via `View::registerJsVar()`
   - Pass entry ID and site ID to JS via `data-` attributes on sidebar HTML
   - Append sidebar HTML to `$event->html`: a `<div id="viget-a11y-container">` with a real `<button>`, an ARIA live region (`role="status"`, `aria-live="polite"`), and a results container
-- [ ] Register CP URL rules in `Plugin.php` `init()`:
+- [x] Register CP URL rules in `Plugin.php` `init()`:
   ```php
   Event::on(UrlManager::class, UrlManager::EVENT_REGISTER_CP_URL_RULES, function($event) {
       $event->rules['viget-a11y-checker/check/<action>'] = 'viget-a11y-checker/check/<action>';
   });
   ```
-- [ ] Create `src/controllers/CheckController.php`:
+- [x] Create `src/controllers/CheckController.php`:
   - `actionPreviewUrl()`: accepts entryId + siteId via POST
   - Security: `requireCpRequest()`, `requirePostRequest()`, `requireAcceptsJson()`
   - Authorization: `$entry->canView(Craft::$app->getUser()->getIdentity())`
   - Preview URL: get `getPreviewTargets()[0]['url']`, generate token via `Craft::$app->getTokens()->createPreviewToken()` with `usageLimit: 2`
   - Response: `{ mode: 'iframe', url: '...', siteId: N }`
-- [ ] Create stub `resources/js/a11y-checker.js`:
+- [x] Create stub `resources/js/a11y-checker.js`:
   - Initialize on DOM ready: find `#viget-a11y-container`, attach button click handler
   - On click: call `Craft.sendActionRequest('POST', 'viget-a11y-checker/check/preview-url', { data: { entryId, siteId } })` to get preview URL
   - Log result to console (iframe loading comes in Phase 2)
-- [ ] Create stub `resources/css/a11y-checker.css` with basic sidebar styling
+- [x] Create stub `resources/css/a11y-checker.css` with basic sidebar styling
 
 **Files:**
 
