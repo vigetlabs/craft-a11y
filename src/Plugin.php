@@ -63,13 +63,14 @@ class Plugin extends \craft\base\Plugin
                 $draftId = $entry->draftId ? (int) $entry->draftId : '';
 
                 $event->html .= <<<HTML
-                <div id="viget-a11y-container" data-entry-id="{$entryId}" data-site-id="{$siteId}" data-draft-id="{$draftId}">
+                <fieldset id="viget-a11y-container" data-entry-id="{$entryId}" data-site-id="{$siteId}" data-draft-id="{$draftId}">
+                    <legend class="h6">Accessibility</legend>
                     <div class="viget-a11y-sidebar">
                         <button type="button" class="btn viget-a11y-check-btn">Check Accessibility</button>
                         <div class="viget-a11y-status" role="status" aria-live="polite"></div>
                         <div class="viget-a11y-results"></div>
                     </div>
-                </div>
+                </fieldset>
                 HTML;
             }
         );

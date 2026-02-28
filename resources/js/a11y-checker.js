@@ -25,6 +25,12 @@
     moderate: 'Moderate',
     minor: 'Minor',
   };
+  const IMPACT_COLORS = {
+    critical: 'red',
+    serious: 'orange',
+    moderate: 'yellow',
+    minor: 'blue',
+  };
 
   // --- Initialization ---
   const container = document.getElementById('viget-a11y-container');
@@ -39,6 +45,7 @@
   let lastResults = null;
   let lastErrorMessage = null;
   let slideoutInstance = null;
+  let slideoutContentEl = null;
 
   // --- DOM Helpers ---
   function getContainer() {
@@ -81,6 +88,17 @@
     return node;
   }
 
+  /**
+   * Build a Craft-native status-label badge.
+   * Structure: <span class="status-label {color}"><span class="status"></span><span class="status-label-text">Text</span></span>
+   */
+  function buildStatusLabel(text, color) {
+    return el('span', { className: 'status-label ' + color }, [
+      el('span', { className: 'status' }),
+      el('span', { className: 'status-label-text', textContent: text }),
+    ]);
+  }
+
   // --- State Transitions ---
   function setState(newState) {
     currentState = newState;
@@ -91,14 +109,16 @@
     const btn = getBtn();
     const statusEl = getStatusEl();
     const resultsEl = getResultsEl();
+    const containerEl = getContainer();
     if (!btn || !statusEl || !resultsEl) return;
 
     switch (currentState) {
       case State.IDLE:
         btn.disabled = false;
         btn.textContent = 'Check Accessibility';
-        statusEl.textContent = '';
+        statusEl.replaceChildren();
         resultsEl.replaceChildren();
+        if (containerEl) containerEl.removeAttribute('aria-busy');
         break;
 
       case State.FETCHING_URL:
@@ -106,23 +126,41 @@
       case State.INJECTING_AXE:
       case State.RUNNING_AXE:
         btn.disabled = true;
-        btn.textContent = 'Checking…';
-        statusEl.textContent = 'Checking accessibility…';
+        btn.textContent = 'Checking\u2026';
+        statusEl.replaceChildren(
+          el('span', { className: 'flex' }, [
+            el('span', { className: 'spinner small' }),
+            'Checking accessibility\u2026',
+          ])
+        );
         resultsEl.replaceChildren();
+        if (containerEl) containerEl.setAttribute('aria-busy', 'true');
         break;
 
       case State.COMPLETE:
         btn.disabled = false;
         btn.textContent = 'Re-check';
         renderSidebarResults(statusEl, resultsEl);
+        if (containerEl) containerEl.removeAttribute('aria-busy');
         break;
 
       case State.ERROR:
         btn.disabled = false;
         btn.textContent = 'Try Again';
-        statusEl.textContent = lastErrorMessage || 'An error occurred.';
+        statusEl.replaceChildren();
+        renderErrorState(resultsEl);
+        if (containerEl) containerEl.removeAttribute('aria-busy');
         break;
     }
+  }
+
+  // --- Error State ---
+  function renderErrorState(resultsEl) {
+    resultsEl.replaceChildren(
+      el('div', { className: 'viget-a11y-summary viget-a11y-summary--error' }, [
+        lastErrorMessage || 'An error occurred.',
+      ])
+    );
   }
 
   // --- Sidebar Results ---
@@ -131,7 +169,6 @@
 
     const { violations, passes } = lastResults;
     const violationCount = violations.length;
-    const passCount = passes;
 
     resultsEl.replaceChildren();
 
@@ -155,19 +192,17 @@
       for (const impact of IMPACT_ORDER) {
         if (counts[impact]) {
           summary.appendChild(
-            el('span', { className: 'viget-a11y-impact viget-a11y-impact--' + impact }, [
-              counts[impact] + ' ' + IMPACT_LABELS[impact],
-            ])
+            buildStatusLabel(counts[impact] + ' ' + IMPACT_LABELS[impact], IMPACT_COLORS[impact])
           );
         }
       }
       resultsEl.appendChild(summary);
     }
 
-    if (passCount > 0) {
+    if (passes > 0) {
       resultsEl.appendChild(
         el('div', { className: 'viget-a11y-pass-count' }, [
-          passCount + ' rule' + (passCount !== 1 ? 's' : '') + ' passed',
+          passes + ' rule' + (passes !== 1 ? 's' : '') + ' passed',
         ])
       );
     }
@@ -175,6 +210,7 @@
     const viewLink = el('button', {
       type: 'button',
       className: 'viget-a11y-view-link btn small',
+      'aria-haspopup': 'dialog',
     }, ['View Full Results']);
     viewLink.addEventListener('click', function () {
       openSlideout();
@@ -191,7 +227,8 @@
       return;
     }
 
-    const $content = buildSlideoutContent();
+    slideoutContentEl = buildSlideoutContent();
+    const $content = $(slideoutContentEl);
     const triggerBtn = getBtn();
 
     slideoutInstance = new Craft.Slideout($content, {
@@ -212,10 +249,42 @@
       slideoutInstance.close();
       slideoutInstance.destroy();
       slideoutInstance = null;
+      slideoutContentEl = null;
     }
   }
 
+  /**
+   * Show a scanning overlay inside the slideout for in-place re-check.
+   */
+  function showSlideoutScanning() {
+    if (!slideoutContentEl) return;
+    slideoutContentEl.replaceChildren(
+      el('div', { className: 'viget-a11y-slideout' }, [
+        el('h2', { className: 'viget-a11y-slideout-title', textContent: 'Accessibility Check Results' }),
+        el('div', { className: 'viget-a11y-slideout-scanning' }, [
+          el('span', { className: 'spinner' }),
+          el('span', { textContent: 'Re-checking accessibility\u2026' }),
+        ]),
+      ])
+    );
+  }
+
+  /**
+   * Rebuild slideout content in place after a re-check completes.
+   */
+  function refreshSlideoutContent() {
+    if (!slideoutContentEl || !lastResults) return;
+    const newContent = buildSlideoutInner();
+    slideoutContentEl.replaceChildren(newContent);
+  }
+
   function buildSlideoutContent() {
+    const wrapper = document.createElement('div');
+    wrapper.appendChild(buildSlideoutInner());
+    return wrapper;
+  }
+
+  function buildSlideoutInner() {
     const { violations, passes } = lastResults;
     const wrapper = el('div', { className: 'viget-a11y-slideout' });
 
@@ -239,8 +308,7 @@
       className: 'btn small viget-a11y-recheck-btn',
     }, ['Re-check']);
     recheckBtn.addEventListener('click', function () {
-      destroySlideout();
-      startScan();
+      startScanFromSlideout();
     });
     wrapper.appendChild(recheckBtn);
 
@@ -268,11 +336,7 @@
         }
 
         const summaryEl = el('summary', { className: 'viget-a11y-impact-group-header' });
-        summaryEl.appendChild(
-          el('span', { className: 'viget-a11y-impact viget-a11y-impact--' + impact }, [
-            IMPACT_LABELS[impact],
-          ])
-        );
+        summaryEl.appendChild(buildStatusLabel(IMPACT_LABELS[impact], IMPACT_COLORS[impact]));
         summaryEl.appendChild(el('span', { textContent: ' (' + group.length + ')' }));
         section.appendChild(summaryEl);
 
@@ -289,7 +353,7 @@
       wrapper.appendChild(violationsSection);
     }
 
-    return $(wrapper);
+    return wrapper;
   }
 
   function buildRuleCard(rule) {
@@ -327,13 +391,16 @@
       for (const node of displayNodes) {
         const nodeEl = el('div', { className: 'viget-a11y-node' });
 
-        // HTML snippet
+        // HTML snippet wrapped in pre > code
         if (node.html) {
+          const pre = el('pre');
+          pre.style.margin = '0';
           const code = el('code', { className: 'viget-a11y-node-html' });
           code.textContent = node.html.length > MAX_HTML_LENGTH
-            ? node.html.substring(0, MAX_HTML_LENGTH) + '…'
+            ? node.html.substring(0, MAX_HTML_LENGTH) + '\u2026'
             : node.html;
-          nodeEl.appendChild(code);
+          pre.appendChild(code);
+          nodeEl.appendChild(pre);
         }
 
         // CSS selector
@@ -374,6 +441,206 @@
     if (onLoad) iframe.removeEventListener('load', onLoad);
     if (onError) iframe.removeEventListener('error', onError);
     if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+  }
+
+  // --- In-place Re-check from Slideout ---
+  async function startScanFromSlideout() {
+    if (!ACTIONABLE_STATES.includes(currentState)) return;
+
+    lastResults = null;
+    showSlideoutScanning();
+
+    // Also update sidebar to show scanning state
+    const btn = getBtn();
+    const statusEl = getStatusEl();
+    const resultsEl = getResultsEl();
+    const containerEl = getContainer();
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Checking\u2026';
+    }
+    if (statusEl) {
+      statusEl.replaceChildren(
+        el('span', { className: 'flex' }, [
+          el('span', { className: 'spinner small' }),
+          'Checking accessibility\u2026',
+        ])
+      );
+    }
+    if (resultsEl) resultsEl.replaceChildren();
+    if (containerEl) containerEl.setAttribute('aria-busy', 'true');
+
+    currentState = State.FETCHING_URL;
+
+    let iframe = null;
+    let onLoad = null;
+    let onError = null;
+
+    try {
+      const data = { entryId, siteId };
+      if (draftId) data.draftId = draftId;
+
+      const response = await Craft.sendActionRequest(
+        'POST',
+        'viget-a11y-checker/check/preview-url',
+        { data },
+      );
+
+      const previewUrl = response.data.url;
+
+      currentState = State.LOADING_IFRAME;
+
+      iframe = document.createElement('iframe');
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      iframe.setAttribute('style', 'position:absolute;width:0;height:0;border:0;overflow:hidden;');
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.setAttribute('tabindex', '-1');
+
+      await new Promise(function (resolve, reject) {
+        let timeoutId = null;
+
+        onLoad = function () {
+          clearTimeout(timeoutId);
+          resolve();
+        };
+
+        onError = function () {
+          clearTimeout(timeoutId);
+          reject(new Error('LOAD_FAILED'));
+        };
+
+        timeoutId = setTimeout(function () {
+          reject(new Error('TIMEOUT'));
+        }, IFRAME_TIMEOUT_MS);
+
+        iframe.addEventListener('load', onLoad);
+        iframe.addEventListener('error', onError);
+        document.body.appendChild(iframe);
+        iframe.src = previewUrl;
+      });
+
+      await new Promise(function (resolve) {
+        setTimeout(resolve, AXE_SETTLE_DELAY_MS);
+      });
+
+      if (!iframe.isConnected) {
+        throw new Error('IFRAME_DISCONNECTED');
+      }
+
+      let contentDoc;
+      try {
+        contentDoc = iframe.contentDocument;
+        if (!contentDoc) throw new Error();
+      } catch (e) {
+        throw new Error('CROSS_ORIGIN');
+      }
+
+      currentState = State.INJECTING_AXE;
+
+      if (!cachedAxeSource) {
+        const axeResponse = await fetch(vigetA11yAxeUrl);
+        if (!axeResponse.ok) throw new Error('AXE_FETCH_FAILED');
+        cachedAxeSource = await axeResponse.text();
+      }
+
+      const script = contentDoc.createElement('script');
+      script.textContent = cachedAxeSource;
+      contentDoc.head.appendChild(script);
+
+      if (!iframe.contentWindow.axe) {
+        throw new Error('AXE_INJECT_FAILED');
+      }
+
+      currentState = State.RUNNING_AXE;
+
+      const results = await iframe.contentWindow.axe.run(contentDoc, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+        resultTypes: ['violations'],
+      });
+
+      if (!iframe.isConnected) {
+        throw new Error('IFRAME_DISCONNECTED');
+      }
+
+      const normalizedViolations = results.violations.map(function (v) {
+        return {
+          id: v.id,
+          impact: v.impact,
+          description: v.description,
+          help: v.help,
+          helpUrl: v.helpUrl,
+          nodes: v.nodes.map(function (n) {
+            return {
+              html: n.html ? n.html.substring(0, MAX_HTML_LENGTH) : '',
+              target: n.target || [],
+              failureSummary: n.failureSummary || '',
+            };
+          }),
+        };
+      });
+
+      lastResults = {
+        violations: normalizedViolations,
+        passes: (results.passes || []).length,
+      };
+
+      currentState = State.COMPLETE;
+      updateSidebarUI();
+      refreshSlideoutContent();
+
+    } catch (err) {
+      let message;
+      switch (err.message) {
+        case 'TIMEOUT':
+          message = 'The page took too long to load. Check that the entry\'s URL is accessible and try again.';
+          break;
+        case 'CROSS_ORIGIN':
+          message = 'Accessibility checking is not available for this site because its frontend is on a different domain than the control panel.';
+          break;
+        case 'LOAD_FAILED':
+          message = 'Could not load the entry\'s preview. The page may have an error.';
+          break;
+        case 'AXE_FETCH_FAILED':
+        case 'AXE_INJECT_FAILED':
+          message = 'An error occurred during the accessibility check. Please try again.';
+          break;
+        case 'IFRAME_DISCONNECTED':
+          message = 'The check was interrupted. Please try again.';
+          break;
+        default:
+          console.error('A11y checker error:', err);
+          message = 'An error occurred during the accessibility check. Please try again.';
+      }
+
+      lastErrorMessage = message;
+      currentState = State.ERROR;
+      updateSidebarUI();
+
+      // Show error in slideout too
+      if (slideoutContentEl) {
+        slideoutContentEl.replaceChildren(
+          el('div', { className: 'viget-a11y-slideout' }, [
+            el('h2', { className: 'viget-a11y-slideout-title', textContent: 'Accessibility Check Results' }),
+            el('div', { className: 'viget-a11y-summary viget-a11y-summary--error' }, [message]),
+            el('button', {
+              type: 'button',
+              className: 'btn small viget-a11y-recheck-btn',
+            }, ['Try Again']),
+          ])
+        );
+        // Re-attach re-check handler to the new button
+        const retryBtn = slideoutContentEl.querySelector('.viget-a11y-recheck-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            startScanFromSlideout();
+          });
+        }
+      }
+
+    } finally {
+      cleanupIframe(iframe, onLoad, onError);
+      iframe = null;
+    }
   }
 
   // --- Main Scan Flow ---
