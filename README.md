@@ -1,68 +1,49 @@
-## DDEV + Craft CMS Plugin Scaffold
+# Viget A11y Checker for Craft CMS
 
-This repository demonstrates how to develop a Craft CMS plugin with Craft installed in a subdirectory while using DDEV as the local runtime.
+A Craft CMS 5.x plugin that adds one-click accessibility scanning to entry edit pages. It loads a tokenized preview of the entry in a hidden iframe, runs [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2.1 AA), and displays results directly in the control panel.
 
-### What's different in this repo
+![Sidebar showing 1 critical violation](docs/screenshots/sidebar-violations.png)
 
-- **Plugin lives in `src/`**: The plugin code is in `src` with PSR-4 autoloading (`viget\\ddev\\` → `src/`). This matches typical Craft plugin scaffolds.
+![Slideout panel with violation details](docs/screenshots/slideout-results.png)
 
-- **Craft installed in `craft-install/`**: Instead of installing Craft at the repository root, Craft is installed in the `craft-install` subdirectory. DDEV is configured with `docroot: craft-install/web` so web requests are served from `craft-install/web`.
+## Features
 
-- **Composer path repository from Craft to repo root**: In `craft-install/composer.json`, there is a repository entry:
+- **One-click scanning** from the entry sidebar — works with live, disabled, and draft entries
+- **axe-core v4.11.1** (WCAG 2.1 AA) runs against a tokenized preview URL
+- **Results in the sidebar** with violation counts grouped by impact (critical, serious, moderate, minor)
+- **Slideout panel** with full violation details: affected elements, failure summaries, "Learn more" links, and a collapsible list of passed rules
+- **No external requests** — axe-core is vendored and lazy-loaded on first scan
 
-  ```json
-  "repositories": [
-    {
-      "type": "composer",
-      "url": "https://composer.craftcms.com",
-      "canonical": false
-    },
-    {
-      "type": "path",
-      "url": "../"
-    }
-  ]
-  ```
+![Sidebar showing no violations found](docs/screenshots/sidebar-pass.png)
 
-  - **What this does**: The `type: path` repository tells Composer (running inside `craft-install/`) to treat the directory one level up (`../`) as a Composer package source. That allows the Craft project to require and load the plugin that lives at the repository root without publishing it to Packagist. Composer installs it via a symlink, so edits in `src/` are immediately reflected in Craft.
+## Requirements
 
-- **Root-level `craft` CLI**: A `craft` executable at the repo root bootstraps via `craft-install/bootstrap.php` and runs Craft's console application. This means `ddev craft <command>` works as expected since DDEV's `craftcms` project type automatically detects and uses it.
+- Craft CMS 5.x
+- PHP 8.2+
 
-### Project references
-
-- Root plugin package and handle:
-
-  ```json
-  {
-      "name": "viget/ddev-plugin",
-      "type": "craft-plugin",
-      "autoload": { "psr-4": { "viget\\\\ddev\\\\": "src/" } },
-      "extra": { "handle": "ddev-plugin" }
-  }
-  ```
-
-- DDEV config (docroot and PHP):
-
-  ```yaml
-  name: ddev-craft-plugin
-  type: craftcms
-  docroot: craft-install/web
-  composer_root: "."
-  php_version: "8.3"
-  webserver_type: nginx-fpm
-  ```
-
-### Common commands
+## Installation
 
 ```bash
-ddev start                    # Start the environment
-ddev craft help               # Run Craft CLI commands
-ddev craft migrate/all        # Run migrations
-ddev composer install         # Installs plugin dependencies (runs at repo root)
-ddev composer install --dir craft-install  # Installs Craft app dependencies
+composer require viget/craft-a11y-checker
+php craft plugin/install viget-a11y-checker
 ```
 
-### Notes
+## Usage
 
-- `composer_root` is set to `.` in `.ddev/config.yaml`, so `ddev composer` operates on the plugin's root `composer.json` by default. Use `ddev composer install --dir craft-install` when you need to update the Craft app's dependencies.
-- Because the plugin is installed via a path repository, Composer links it as a symlink. Changes in `src/` are available immediately without reinstalling.
+1. Open any entry that has a preview URL configured
+2. Click **Check Accessibility** in the sidebar
+3. Review the results — click the summary to open the full slideout report
+
+The plugin generates a short-lived preview token so it can scan the entry exactly as it would appear on the frontend, including unpublished drafts and disabled entries.
+
+## Development
+
+This repo includes a full Craft CMS installation in `craft-install/` for local development with [DDEV](https://ddev.readthedocs.io/).
+
+```bash
+ddev start
+ddev exec -d /var/www/html/craft-install composer install
+ddev craft migrate/all
+```
+
+The plugin is loaded via a Composer path repository (symlink), so changes to `src/` are reflected immediately.

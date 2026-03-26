@@ -1,0 +1,231 @@
+/* --- Sidebar Container --- */
+#viget-a11y-container {
+  margin-block-start: var(--m);
+  padding-block-start: var(--m);
+  border-block-start: 1px solid var(--border-hairline);
+}
+
+.viget-a11y-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s);
+}
+
+.viget-a11y-check-btn {
+  width: 100%;
+}
+
+.viget-a11y-status:empty {
+  display: none;
+}
+
+.viget-a11y-status {
+  font-size: var(--font-size);
+  color: var(--light-text-color);
+}
+
+/* --- Sidebar Summary --- */
+.viget-a11y-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xs);
+  align-items: center;
+  padding: var(--s);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size);
+}
+
+.viget-a11y-summary--pass {
+  background: var(--bg-success);
+  color: var(--fg-success);
+  border: 1px solid var(--border-success);
+}
+
+.viget-a11y-summary--fail {
+  background: var(--bg-error);
+  border: 1px solid var(--border-error);
+}
+
+.viget-a11y-summary--error {
+  background: var(--bg-error);
+  color: var(--fg-error);
+  border: 1px solid var(--border-error);
+}
+
+.viget-a11y-summary-icon {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.viget-a11y-pass-count {
+  font-size: 0.75rem;
+  color: var(--fg-subtle);
+}
+
+.viget-a11y-view-link {
+  margin-block-start: var(--xs);
+}
+
+/* --- Slideout --- */
+.viget-a11y-slideout {
+  padding: var(--xl);
+  max-width: 600px;
+}
+
+.viget-a11y-slideout-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0 0 var(--s);
+}
+
+.viget-a11y-slideout-summary {
+  font-size: var(--font-size);
+  margin-block-end: var(--s);
+  padding: var(--s) var(--m);
+  background: var(--secondary-pane-bg);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.viget-a11y-slideout-violations {
+  font-weight: 700;
+  color: var(--fg-error);
+}
+
+.viget-a11y-slideout-pass {
+  font-weight: 700;
+  color: var(--fg-success);
+}
+
+.viget-a11y-recheck-btn {
+  margin-block-end: var(--m);
+}
+
+/* --- Impact Groups --- */
+.viget-a11y-impact-group {
+  margin-block-end: var(--s);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.viget-a11y-impact-group-header {
+  cursor: pointer;
+  padding: var(--s) var(--m);
+  font-size: var(--font-size);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+  user-select: none;
+}
+
+.viget-a11y-impact-group-header::-webkit-details-marker {
+  margin-inline-end: var(--xs);
+}
+
+.viget-a11y-rule-list {
+  padding: 0 var(--m) var(--m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s);
+}
+
+/* --- Rule Cards --- */
+.viget-a11y-rule-card {
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--s);
+}
+
+.viget-a11y-rule-title {
+  font-size: var(--font-size);
+  font-weight: 700;
+  margin: 0 0 var(--xs);
+}
+
+.viget-a11y-rule-desc {
+  font-size: var(--font-size);
+  color: var(--light-text-color);
+  margin: 0 0 var(--xs);
+}
+
+.viget-a11y-rule-link {
+  font-size: 0.75rem;
+  display: inline-block;
+  margin-block-end: var(--s);
+}
+
+/* --- Affected Elements --- */
+.viget-a11y-nodes {
+  margin-block-start: var(--s);
+}
+
+.viget-a11y-nodes strong {
+  display: block;
+  font-size: 0.75rem;
+  margin-block-end: var(--xs);
+}
+
+.viget-a11y-node {
+  margin-block-end: var(--s);
+  padding: var(--s);
+  background: var(--secondary-pane-bg);
+  border-radius: var(--radius-sm);
+}
+
+.viget-a11y-node-html {
+  display: block;
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  padding: var(--xs) var(--s);
+  background: var(--gray-100);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-block-end: var(--xs);
+}
+
+.viget-a11y-node-selector {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--fg-subtle);
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  margin-block-end: var(--xs);
+}
+
+.viget-a11y-node-fix {
+  font-size: 0.75rem;
+  color: var(--light-text-color);
+  margin: var(--xs) 0 0;
+  white-space: pre-line;
+}
+
+.viget-a11y-nodes-more {
+  font-size: 0.75rem;
+  color: var(--fg-subtle);
+  font-style: italic;
+  margin: var(--xs) 0 0;
+}
+
+/* --- Scanning Overlay (slideout in-place re-check) --- */
+.viget-a11y-slideout-scanning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s);
+  padding: var(--xl) 0;
+  color: var(--light-text-color);
+}
+
+/* --- Focus Styles --- */
+.viget-a11y-check-btn:focus-visible,
+.viget-a11y-view-link:focus-visible,
+.viget-a11y-recheck-btn:focus-visible,
+.viget-a11y-rule-link:focus-visible,
+.viget-a11y-impact-group-header:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}

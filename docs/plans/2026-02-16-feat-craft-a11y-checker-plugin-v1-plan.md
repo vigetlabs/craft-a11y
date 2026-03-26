@@ -1,7 +1,7 @@
 ---
 title: "feat: Build Craft A11y Checker Plugin V1"
 type: feat
-status: active
+status: completed
 date: 2026-02-16
 deepened: 2026-02-16
 related:
@@ -362,14 +362,14 @@ Rename the scaffold from `viget/ddev-plugin` to `viget/craft-a11y-checker`. This
 
 **Tasks:**
 
-- [ ] Rename PHP namespace: `viget\ddev` -> `viget\a11ychecker` in `src/Plugin.php`
-- [ ] Update root `composer.json`: package name (`viget/craft-a11y-checker`), PSR-4 autoload (`viget\\a11ychecker\\` -> `src/`), `extra.handle` (`viget-a11y-checker`), `extra.class` (`viget\a11ychecker\Plugin`), `extra.name` (`Viget A11y Checker`)
-- [ ] Update `craft-install/composer.json`: require `viget/craft-a11y-checker` instead of `viget/ddev-plugin`
-- [ ] Update `craft-install/config/project/project.yaml`: plugin handle to `viget-a11y-checker`
-- [ ] Remove `Craft::dd('Hello World')` from `Plugin.php`
-- [ ] Run `ddev composer install --dir craft-install` to re-symlink
-- [ ] Run `ddev craft project-config/apply` to verify plugin loads
-- [ ] Create directory structure: `src/controllers/`, `src/assets/`, `resources/js/vendor/`, `resources/css/`
+- [x] Rename PHP namespace: `viget\ddev` -> `viget\a11ychecker` in `src/Plugin.php`
+- [x] Update root `composer.json`: package name (`viget/craft-a11y-checker`), PSR-4 autoload (`viget\\a11ychecker\\` -> `src/`), `extra.handle` (`viget-a11y-checker`), `extra.class` (`viget\a11ychecker\Plugin`), `extra.name` (`Viget A11y Checker`)
+- [x] Update `craft-install/composer.json`: require `viget/craft-a11y-checker` instead of `viget/ddev-plugin`
+- [x] Update `craft-install/config/project/project.yaml`: plugin handle to `viget-a11y-checker`
+- [x] Remove `Craft::dd('Hello World')` from `Plugin.php`
+- [x] Run `ddev composer install --dir craft-install` to re-symlink
+- [x] Run `ddev craft project-config/apply` to verify plugin loads
+- [x] Create directory structure: `src/controllers/`, `src/assets/`, `resources/js/vendor/`, `resources/css/`
 
 **Success criteria:** `ddev craft` runs without error. Settings > Plugins shows "Viget A11y Checker".
 
@@ -387,12 +387,12 @@ Add the "Check Accessibility" button to entry sidebars and build the controller 
 
 **Tasks:**
 
-- [ ] Create `src/assets/A11yCheckerAsset.php`:
+- [x] Create `src/assets/A11yCheckerAsset.php`:
   - `$sourcePath` pointing to `resources/` directory
   - `$depends = [CpAsset::class]`
   - `$js = ['js/a11y-checker.js']`, `$css = ['css/a11y-checker.css']`
   - axe.min.js NOT in `$js` array (lazy-loaded)
-- [ ] In `Plugin.php`, register `EVENT_DEFINE_SIDEBAR_HTML` handler on `Entry::class`:
+- [x] In `Plugin.php`, register `EVENT_DEFINE_SIDEBAR_HTML` handler on `Entry::class`:
   - `$event->sender` gives the Entry instance
   - Skip if `$entry->getPreviewTargets()` returns empty
   - Skip if `$entry->getIsRevision()` returns true
@@ -400,23 +400,23 @@ Add the "Check Accessibility" button to entry sidebars and build the controller 
   - Pass vendored axe.min.js published URL to JS via `View::registerJsVar()`
   - Pass entry ID and site ID to JS via `data-` attributes on sidebar HTML
   - Append sidebar HTML to `$event->html`: a `<div id="viget-a11y-container">` with a real `<button>`, an ARIA live region (`role="status"`, `aria-live="polite"`), and a results container
-- [ ] Register CP URL rules in `Plugin.php` `init()`:
+- [x] Register CP URL rules in `Plugin.php` `init()`:
   ```php
   Event::on(UrlManager::class, UrlManager::EVENT_REGISTER_CP_URL_RULES, function($event) {
       $event->rules['viget-a11y-checker/check/<action>'] = 'viget-a11y-checker/check/<action>';
   });
   ```
-- [ ] Create `src/controllers/CheckController.php`:
+- [x] Create `src/controllers/CheckController.php`:
   - `actionPreviewUrl()`: accepts entryId + siteId via POST
   - Security: `requireCpRequest()`, `requirePostRequest()`, `requireAcceptsJson()`
   - Authorization: `$entry->canView(Craft::$app->getUser()->getIdentity())`
   - Preview URL: get `getPreviewTargets()[0]['url']`, generate token via `Craft::$app->getTokens()->createPreviewToken()` with `usageLimit: 2`
   - Response: `{ mode: 'iframe', url: '...', siteId: N }`
-- [ ] Create stub `resources/js/a11y-checker.js`:
+- [x] Create stub `resources/js/a11y-checker.js`:
   - Initialize on DOM ready: find `#viget-a11y-container`, attach button click handler
   - On click: call `Craft.sendActionRequest('POST', 'viget-a11y-checker/check/preview-url', { data: { entryId, siteId } })` to get preview URL
   - Log result to console (iframe loading comes in Phase 2)
-- [ ] Create stub `resources/css/a11y-checker.css` with basic sidebar styling
+- [x] Create stub `resources/css/a11y-checker.css` with basic sidebar styling
 
 **Files:**
 
@@ -451,12 +451,12 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
 
 **Tasks:**
 
-- [ ] Download `axe.min.js` v4.11.x (latest stable from npm or jsDelivr) and place in `resources/js/vendor/`. Add a comment at the top with version number and download source for supply chain verification.
-- [ ] Implement the state machine in `a11y-checker.js`:
+- [x] Download `axe.min.js` v4.11.x (latest stable from npm or jsDelivr) and place in `resources/js/vendor/`. Add a comment at the top with version number and download source for supply chain verification.
+- [x] Implement the state machine in `a11y-checker.js`:
   - States: `IDLE`, `FETCHING_URL`, `LOADING_IFRAME`, `INJECTING_AXE`, `RUNNING_AXE`, `COMPLETE`, `ERROR`
   - Guard button clicks: ignore if not in `IDLE`, `COMPLETE`, or `ERROR`
   - Create a cancellation token per scan cycle
-- [ ] Implement the iframe flow:
+- [x] Implement the iframe flow:
   - Create hidden iframe: `sandbox="allow-scripts allow-same-origin"`, `style="position:absolute;width:0;height:0;border:0;overflow:hidden"`
   - Set `src` to the preview URL from Phase 1
   - Timeout: 30 seconds. Cancel on load event. Load event cancels timeout.
@@ -466,12 +466,12 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
   - Collect and normalize results (strip to display-relevant fields only: `id`, `impact`, `description`, `help`, `helpUrl`, and per node: `html` truncated to 500 chars, `target`, `failureSummary`)
   - Transition to COMPLETE. Store normalized results in a JS variable.
   - Clean up iframe in `finally` block (navigate to `about:blank`, remove listeners, remove from DOM, null references)
-- [ ] Implement sidebar summary update:
+- [x] Implement sidebar summary update:
   - Re-acquire container via `document.querySelector('#viget-a11y-container')` before every DOM write (handles Craft autosave DOM replacement)
   - COMPLETE state: show violation count (with impact breakdown if > 0), pass count, "View Full Results" link
   - Zero violations: green indicator + "No violations found" + pass count
   - ARIA live region announces: "Check complete: X violations found"
-- [ ] Implement slideout panel using `Craft.Slideout`:
+- [x] Implement slideout panel using `Craft.Slideout`:
   - Pass `triggerElement` option pointing to the button (focus returns on close)
   - Build content as jQuery element with:
     - Summary bar: total violations and passes
@@ -482,16 +482,16 @@ Load the preview in a hidden iframe, inject axe-core, collect results, update si
   - HTML-escape ALL axe-core output via `textContent`. Validate `helpUrl` starts with `https://` before rendering as link.
   - "View Full Results" link re-opens slideout from stored results variable (no re-scan)
   - "Re-check" button transitions to `IDLE` then triggers a new scan
-- [ ] Build `resources/css/a11y-checker.css`:
+- [x] Build `resources/css/a11y-checker.css`:
   - Impact level styling with text labels AND color (not color-only)
   - Code block styling for HTML snippets (monospace, light background)
   - Collapsible section expand/collapse
   - Focus-visible styles for interactive elements
-- [ ] Keyboard accessibility (built in, not bolted on):
+- [x] Keyboard accessibility (built in, not bolted on):
   - Button: native `<button>` element (focusable by default, Enter/Space activates)
   - Slideout: `closeOnEsc: true`. Tab-navigable results. Heading hierarchy (`h2` for slideout title, `h3` for impact groups, `h4` for rules).
   - Focus management: Craft.Slideout handles focus trapping. `triggerElement` returns focus on close.
-- [ ] Error handling:
+- [x] Error handling:
   - Timeout: "The page took too long to load. Check that the entry's URL is accessible and try again."
   - Cross-origin (`DOMException`): "Accessibility checking is not available for this site because its frontend is on a different domain than the control panel."
   - Load failure: "Could not load the entry's preview. The page may have an error."
@@ -546,18 +546,18 @@ Verify the plugin works across entry types, fix edge cases discovered during Pha
 
 **Tasks:**
 
-- [ ] Verify plugin works with:
+- [x] Verify plugin works with:
   - Published entries (public URL)
   - Draft entries -- provisional and explicitly saved (via preview token)
   - Disabled entries (via preview token)
   - Single entries, channel entries, structure entries
   - Entries with multiple preview targets (uses first/primary)
   - Multi-site same-domain entries (uses current site context)
-- [ ] Handle edge case: entry loses preview URL after page render (e.g., URL format removed). Check `getPreviewTargets()` result in controller, return error if empty.
-- [ ] Handle edge case: Craft autosave replaces sidebar DOM while scan is running. The re-acquire-container pattern from Phase 2 handles this, but test it explicitly.
+- [x] Handle edge case: entry loses preview URL after page render (e.g., URL format removed). Check `getPreviewTargets()` result in controller, return error if empty.
+- [x] Handle edge case: Craft autosave replaces sidebar DOM while scan is running. The re-acquire-container pattern from Phase 2 handles this, but test it explicitly.
 - [ ] Verify the plugin's own UI passes an axe-core scan (manually run axe DevTools extension against the entry edit page with the a11y checker visible)
 - [ ] Test with a JS-heavy frontend page (Alpine.js or similar) to verify the 1s delay is adequate. Document as known limitation if results are incomplete for heavy SPAs.
-- [ ] Final CSS polish: consistent spacing, Craft CP visual integration, dark mode if Craft supports it
+- [x] Final CSS polish: consistent spacing, Craft CP visual integration, dark mode if Craft supports it
 
 **Files:**
 
@@ -584,28 +584,28 @@ resources/css/a11y-checker.css  # Polish, dark mode
 
 ### Functional Requirements
 
-- [ ] "Check Accessibility" button appears in the sidebar of all entry types that have preview URLs
-- [ ] Button does NOT appear for entries without URLs, non-entry elements (assets, categories), or revisions
-- [ ] Clicking the button loads the entry's preview in a hidden iframe and runs axe-core (WCAG 2.1 AA)
-- [ ] Sidebar displays violation count, pass count, and a link to view full results
-- [ ] Full results display in a Craft slideout panel with violations grouped by impact level
-- [ ] Each violation shows: rule description, impact level (text, not color-only), affected elements (escaped HTML + CSS selectors), and fix guidance
-- [ ] Results can be re-viewed by clicking "View Full Results" without re-scanning
-- [ ] "Re-check" triggers a fresh scan
-- [ ] Cross-origin iframe access shows an informative error message
-- [ ] Draft and disabled entries can be checked (via preview token)
+- [x] "Check Accessibility" button appears in the sidebar of all entry types that have preview URLs
+- [x] Button does NOT appear for entries without URLs, non-entry elements (assets, categories), or revisions
+- [x] Clicking the button loads the entry's preview in a hidden iframe and runs axe-core (WCAG 2.1 AA)
+- [x] Sidebar displays violation count, pass count, and a link to view full results
+- [x] Full results display in a Craft slideout panel with violations grouped by impact level
+- [x] Each violation shows: rule description, impact level (text, not color-only), affected elements (escaped HTML + CSS selectors), and fix guidance
+- [x] Results can be re-viewed by clicking "View Full Results" without re-scanning
+- [x] "Re-check" triggers a fresh scan
+- [x] Cross-origin iframe access shows an informative error message
+- [x] Draft and disabled entries can be checked (via preview token)
 
 ### Non-Functional Requirements
 
-- [ ] axe.min.js (~561KB) is lazy-loaded only when the check button is clicked
-- [ ] axe-core source cached after first fetch; re-checks don't re-download
-- [ ] iframe is cleaned up (about:blank, remove listeners, remove from DOM) on ALL exit paths
-- [ ] 30-second timeout for iframe loading
-- [ ] All axe-core result data is escaped via `textContent` before rendering (XSS prevention)
-- [ ] Controller requires `requireCpRequest()` + `requirePostRequest()` + entry-level `canView()` authorization
-- [ ] Plugin's own UI is keyboard-accessible and screen-reader-friendly
-- [ ] Impact levels are distinguishable without color alone (text labels + color)
-- [ ] Double-clicking does not create concurrent scans (state machine guards)
+- [x] axe.min.js (~561KB) is lazy-loaded only when the check button is clicked
+- [x] axe-core source cached after first fetch; re-checks don't re-download
+- [x] iframe is cleaned up (about:blank, remove listeners, remove from DOM) on ALL exit paths
+- [x] 30-second timeout for iframe loading
+- [x] All axe-core result data is escaped via `textContent` before rendering (XSS prevention)
+- [x] Controller requires `requireCpRequest()` + `requirePostRequest()` + entry-level `canView()` authorization
+- [x] Plugin's own UI is keyboard-accessible and screen-reader-friendly
+- [x] Impact levels are distinguishable without color alone (text labels + color)
+- [x] Double-clicking does not create concurrent scans (state machine guards)
 
 ## Dependencies & Prerequisites
 
